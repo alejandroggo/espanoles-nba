@@ -100,6 +100,9 @@ Todas verificadas por sus `init…Page()` en `app.js` y su `.html`:
 - Informes centrados en **archivos modificados, pruebas realizadas y problemas pendientes**.
 - **No repetir auditorías completas** si el contexto sigue vigente.
 - Suele pedir **preview (artifact)** antes de desplegar a la web; itera sobre el preview.
+- **Estilo de números ordinales:** usa **`#1`, `#2`, `#3`…**, nunca `1º`/`2º`/`1er`/`1r`/`2o`. Aplica en gráficos, tuits y textos.
+- **Baloncesto:** di **"anotador"**, no "goleador".
+- **Infografías:** compactas, sin exceso de aire alrededor del contenido; texto destacado en blanco (`#f4f4f6`), no gris.
 
 ## 7. Estado actual y próximos pasos
 **Hechos verificados (repo):**
