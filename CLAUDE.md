@@ -18,7 +18,7 @@ Sitio **100% estático, vanilla JS** (sin framework ni build). Toda la lógica v
 - `app.js` (~8.600 líneas): toda la lógica. Al final define por secciones comentadas cada feature.
 - `style.css` (~2.300 líneas): estilos + modo claro/oscuro con variables (`--accent #b91c1c`, `--dorado #f5c518`, fuentes Bebas Neue / DM Serif Display / Inter).
 - `data.json` (raíz): **base de datos principal**. La escribe un bot de **Google Apps Script** (fuera del repo) que commitea a `main`; Vercel despliega solo.
-- `data/` (datasets curados a mano, NO los toca el bot): `duelos.json` (68 duelos cara a cara), `parejas.json` (7 parejas), `salarios.json` (reparto por equipo/franquicia), `rookies.json`.
+- `data/`: `duelos.json` (duelos cara a cara) y `parejas.json` (parejas) — **sembrados a mano pero el bot los AUTO-actualiza**: `actualizarDuelosYParejas_` (en `Duelos.gs`), llamado desde `actualizarStatsDiarios`, lee/escribe ambos directamente a GitHub (`ghLeerJson_`/`ghGuardarJson_`) cuando dos activos se enfrentan ese día o la pareja activa juega junta — camino independiente de `buildJSON`/`data.json`. Solo entre los 5 activos (`JUGADORES`); los históricos son curados. `salarios.json` (reparto por equipo/franquicia) y `rookies.json`: **curados a mano, el bot NO los toca**.
 - `*.html` páginas de sección + 29 `jugador-*.html` (fichas) + `jugador.html` (ficha dinámica por `?id=`).
 - `sw.js` (service worker), `tools/` (`gen-fichas.mjs`, `test-graficos.mjs`), `README.md`.
 - Páginas que leen `data/`: `parejas.html`, `cara-a-cara.html` y `salarios.html` (sección "por equipo").
