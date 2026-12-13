@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-11T17:38:48.882Z",
+  "actualizado": "2026-12-13T12:04:44.878Z",
   "superaciones": [
     {
       "fecha": "2026-11-24",
@@ -3317,6 +3317,16 @@
       "video": "https://www.youtube.com/watch?v=3Z7F42VKaK4",
       "data": "1231",
       "id": "6b87f8fd-a9f5-4db5-ad04-649bceaf1d8e",
+      "etiquetas": ""
+    },
+    {
+      "fecha": "11 dec 2026",
+      "jugador": "Hugo González",
+      "hito": "Gana la Copa NBA con los Celtics, que vencen a los Spurs en la final (94-84). Es el primer español campeón del torneo, aunque no llegó a jugar en la final.",
+      "etiqueta": "TÍTULO",
+      "video": "",
+      "data": "1211",
+      "id": "7b9ce9b3-ba44-45c0-95f5-249b668e3ed7",
       "etiquetas": ""
     }
   ],
@@ -9761,7 +9771,7 @@
       "tov_total": 56,
       "pf_total": 155,
       "td_total": 0,
-      "fg_pct": 0.4676923076923077,
+      "fg_pct": 0.4662576687116564,
       "tres_pct": 0.34545454545454546,
       "ft_pct": 0.574468085106383,
       "rank": 19,
@@ -9856,7 +9866,14 @@
           "td": 0
         }
       ],
-      "premios": [],
+      "premios": [
+        {
+          "tipo": "Copa NBA",
+          "year": 2027,
+          "team": "BOS",
+          "notas": "Campeón"
+        }
+      ],
       "records": [],
       "playoffs_temporadas": [
         {
