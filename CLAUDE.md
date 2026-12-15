@@ -51,7 +51,7 @@ Sitio **100% estático, vanilla JS** (sin framework ni build). Toda la lógica v
 - **Export a imagen (canvas, sin librerías):** `qntBlob()` (canvas→PNG) + builders `cmpBuildImage`, `grBuildImage`, `qntBuildImage`, `retoBuildImage`, `pjBuildImage`. Plantilla PNG oscura con franjas de bandera. Reutilizar este motor para cualquier imagen nueva.
 - Analítica: `track(evento, params)` (falla en silencio si no hay gtag).
 
-**Caché:** cache-busting `?v=N` en `app.js` y `style.css` en TODAS las páginas. **Al cambiar `app.js`/`style.css` hay que subir N** (hoy **v=219**) con `sed -i 's/?v=219/?v=220/g' *.html`. [verificado]
+**Caché:** cache-busting `?v=N` en `app.js` y `style.css` en TODAS las páginas. **Al cambiar `app.js`/`style.css` hay que subir N** (hoy **v=220**) con `sed -i 's/?v=220/?v=221/g' *.html`. [verificado]
 
 **Despliegue** [verificado/decisión]: sin `vercel.json` ni workflows → sitio estático. **Push a `main` → Vercel despliega automáticamente** en el dominio. El bot de Apps Script también commitea a `main`. No publicar sin autorización (ver §4).
 
@@ -112,12 +112,13 @@ Todas verificadas por sus `init…Page()` en `app.js` y su `.html`:
 ## 7. Estado actual y próximos pasos
 **Hechos verificados (repo):**
 - Menú (`NAV_LINKS`) enlaza todas las secciones, PEPU incluido (encendido dic-2026, con widget flotante). `parejas.html` y `cara-a-cara.html` están en el menú y en la portada.
-- `data.json`: **30 jugadores** (Eli Ndiaye incluido). Caché en **v=219**.
+- `data.json`: **30 jugadores** (Eli Ndiaye incluido). Caché en **v=220**.
 - Gráficos (líneas/dispersión/barras), comparador, salarios (con "por equipo"), parejas, cara a cara y PEPU: funcionando.
 
 **Hecho este ciclo (desplegado):**
 - Gráficos de **barras** (ver §5).
 - **PEPU encendido** (15-dic): menú, tarjeta 22, widget flotante + 10 respuestas nuevas/corregidas (temporada actual, pionero/último debut, edad de debut, draft sin jugador, máximos de un jugador, partidos de playoffs, parejas por equipo, «cuánto cobra» sin salario por temporada, decimales con coma en duelos).
+- PEPU, 2ª tanda (en rama, sin publicar): tiros libres, recuento de campeones, mejor temporada de un jugador, comparación centrada en una estadística (totales por defecto), empates en rankings/récords/traspasos/puestos, rival del debut con nombre, «único» en premios y «traspasado N veces».
 - PEPU en duelos: **% de victorias** del líder + **ganador de cada serie de playoffs** (`botDueloMsg`).
 - **Eli Ndiaye** completo en toda la web + action card (ver §4).
 - Cara a cara / Parejas públicas; matriz con columna **% V**.
