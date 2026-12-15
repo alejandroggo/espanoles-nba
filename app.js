@@ -5586,6 +5586,7 @@ function botFindTeam(q) {
 }
 const BOT_TEAM_ALIAS = [['oklahoma', 'OKC'], ['golden state', 'GSW'], ['san antonio', 'SAS'], ['new orleans', 'NOP'], ['nueva orleans', 'NOP'], ['nueva york', 'NYK'], ['new york', 'NYK'], ['utah', 'UTA'], ['minnesota', 'MIN'], ['portland', 'POR'], ['memphis', 'MEM'], ['toronto', 'TOR'], ['milwaukee', 'MIL'], ['cleveland', 'CLE'], ['houston', 'HOU'], ['denver', 'DEN'], ['phoenix', 'PHX'], ['orlando', 'ORL'], ['chicago', 'CHI'], ['atlanta', 'ATL'], ['brooklyn', 'BKN'], ['indiana', 'IND'], ['detroit', 'DET'], ['sacramento', 'SAC'], ['charlotte', 'CHA'], ['washington', 'WAS'], ['filadelfia', 'PHI'], ['philadelphia', 'PHI'], ['miami', 'MIA'], ['boston', 'BOS'], ['dallas', 'DAL']];
 
+const BOT_FINAL_RIVAL = { 2009: 'Orlando Magic', 2010: 'Boston Celtics', 2019: 'Golden State Warriors' };
 function botRings(j) { return TL_ANILLOS[drNorm(j.nombre)] || {}; }
 function botTeamsOf(j) {
   const seen = [];
@@ -6475,6 +6476,17 @@ function botAnswer(raw) {
     return `${top.length > 1 ? `Los equipos con más españoles son ${botJoinY(top.map(r => `<b>${teamInfo(r[0]).name}</b>`))}, con` : `El equipo con más españoles es <b>${teamInfo(top[0][0]).name}</b>, con`} <b>${top[0][1].length}</b>: ${top.map(r => botJoinY(r[1].map(j => j.nombre))).join('; ')}. Le siguen ${botJoinY(nxt.map(r => `${teamInfo(r[0]).name} (${r[1].length})`))}. <div class="bot-sub"><a href="por-equipo.html">Ver por equipo →</a></div>`;
   }
 
+  // N69) DRAFT DE UN AÑO: "draft de 2009", "¿qué españoles fueron elegidos en 2026?"
+  if (!players.length && /draft|elegid|drafteado|seleccionad|se presentaron/.test(q) && !/primer|ultimo|numero 1|mas alto|mas abajo|ronda|cuantos (espanoles )?(han sido|fueron) elegidos en (la )?(primera|segunda)/.test(q)) {
+    const y4 = (q.match(/\b(19[5-9]\d|20[0-3]\d)\b/) || [])[1];
+    if (y4) {
+      const rows = botPlayers.filter(j => +j.draft_anio === +y4 && j.draft_pick).sort((a, b) => a.draft_pick - b.draft_pick);
+      const nota = /se presentaron|presentad/.test(q) ? ' Solo tengo a los que fueron elegidos, no a todos los que se presentaron.' : '';
+      if (!rows.length) return `Ningún español fue elegido en el draft de ${y4}.${nota} <div class="bot-sub"><a href="draft.html">Ver el draft →</a></div>`;
+      return `En el draft de ${y4} ${rows.length === 1 ? 'fue elegido 1 español' : `fueron elegidos <b>${rows.length}</b> españoles`}: ${botJoinY(rows.map(j => `<b>${j.nombre}</b> (#${j.draft_pick}, ${j.draft_equipo ? botTeamNameAt(j.draft_equipo, j.draft_anio) : '—'})`))}.${nota} ${rows.map(botPlayerChip).join('')}`;
+    }
+  }
+
   // N16b) ENTRE VARIOS JUGADORES: más alto / pesado / mayor ("¿quién es más alto, Pau o Calderón?")
   if (players.length >= 2 && /mas (alto|bajo|pesado|ligero|mayor|joven|viejo|veterano)|mide mas|pesa mas|mayor (altura|estatura)|(quien|cual) es (el )?mayor/.test(q) && !/debut|draft|salario|cobr|gan/.test(q)) {
     const edad = /mayor|joven|viejo|veterano/.test(q) && !/altura|estatura/.test(q);
@@ -6799,7 +6811,7 @@ function botAnswer(raw) {
       const g = j.game_highs || {};
       const parts = lbl.filter(([k]) => g[k] != null).map(([k, l]) => `<b>${fmtEnt(g[k])}</b> ${l}`);
       if (!parts.length) return `No tengo los máximos en un partido de <b>${j.nombre}</b>. ${botPlayerChip(j)}`;
-      return `Los máximos de <b>${j.nombre}</b> en un partido NBA: ${parts.join(', ')}. ${botPlayerChip(j)}<div class="bot-sub">Cada máximo puede ser de un partido distinto. <a href="career-highs.html">Ver Career Highs →</a></div>`;
+      return `${dim === 'po' ? `No tengo los máximos de playoffs por separado; en temporada regular, l` : 'L'}os máximos de <b>${j.nombre}</b> en un partido NBA: ${parts.join(', ')}. ${botPlayerChip(j)}<div class="bot-sub">Cada máximo puede ser de un partido distinto. <a href="career-highs.html">Ver Career Highs →</a></div>`;
     }).join('<hr class="bot-hr">');
   }
 
@@ -6848,6 +6860,13 @@ function botAnswer(raw) {
       const c = tIn(botTogether(botPlayers[i], botPlayers[k]));
       if (c.length) seen.push({ a: botPlayers[i], b: botPlayers[k], c });
     }
+    if (/mas partidos|partidos juntos/.test(q) && !team && BOT_PAREJAS.length) {
+      const pr = BOT_PAREJAS.filter(p => p.partidos_juntos > 0).sort((a, b) => b.partidos_juntos - a.partidos_juntos);
+      if (pr.length) {
+        const f = p => `<b>${p.a}</b> y <b>${p.b}</b> (${p.equipo}): <b>${fmtEnt(p.partidos_juntos)}</b>`;
+        return `La pareja de españoles con más partidos juntos es ${f(pr[0])}${pr[0].record ? `, con un balance de ${pr[0].record}` : ''}.${pr.length > 1 ? ` Le ${pr.length > 2 ? 'siguen' : 'sigue'} ${botJoinY(pr.slice(1, 3).map(p => `${p.a} y ${p.b} (${fmtEnt(p.partidos_juntos)})`))}.` : ''} <div class="bot-sub"><a href="parejas.html">Ver parejas →</a></div>`;
+      }
+    }
     if (seen.length && /mas (temporadas|anos|tiempo|partidos)|(que|quien|cual).*(mas)/.test(q)) {
       const ny = x => new Set(x.c.map(s => s.year)).size;
       const r = seen.slice().sort((a, b) => ny(b) - ny(a));
@@ -6889,6 +6908,29 @@ function botAnswer(raw) {
 
   // 1) ANILLOS
   if (/anillo|campeon|titulo nba|campeonato/.test(q)) {
+    const yr4 = (q.match(/\b(19[89]\d|20[0-2]\d)\b/) || [])[1];
+    // Rival en la final: "¿contra quién ganó Pau el anillo en 2010?"
+    if (/contra quien|a quien (gano|vencio|gano en)|rival|en la final|frente a quien/.test(q)) {
+      const rows = [];
+      Object.entries(TL_ANILLOS).forEach(([n, r]) => Object.entries(r).forEach(([y, tm]) => { const j = botPlayers.find(p => drNorm(p.nombre) === n); if (j && (!players.length || players.includes(j)) && (!yr4 || +y === +yr4)) rows.push({ j, y: +y, tm }); }));
+      if (rows.length) return botJoinY(rows.sort((a, b) => a.y - b.y).map(r => `En <b>${r.y}</b>, <b>${r.j.nombre}</b> ganó el anillo con ${teamInfo(r.tm).name} ante <b>${BOT_FINAL_RIVAL[r.y] || '?'}</b> en la final`)) + '. ' + [...new Set(rows.map(r => r.j))].map(botPlayerChip).join('');
+    }
+    // "¿Quién ganó el anillo en 2019?"
+    if (yr4 && !players.length) {
+      const w = [];
+      Object.entries(TL_ANILLOS).forEach(([n, r]) => { if (r[yr4]) { const j = botPlayers.find(p => drNorm(p.nombre) === n); if (j) w.push({ j, tm: r[yr4] }); } });
+      if (!w.length) return `Ningún español ganó el anillo en ${yr4}. Los campeones españoles lo lograron en ${[...new Set(Object.values(TL_ANILLOS).flatMap(r => Object.keys(r)))].sort().join(', ')}.`;
+      return `En ${yr4} ${w.length === 1 ? 'ganó el anillo' : 'ganaron el anillo'} ${botJoinY(w.map(x => `<b>${x.j.nombre}</b>`))} con ${teamInfo(w[0].tm).name}${BOT_FINAL_RIVAL[yr4] ? `, ante ${BOT_FINAL_RIVAL[yr4]} en la final` : ''}. ${w.map(x => botPlayerChip(x.j)).join('')}`;
+    }
+    // "¿Cuándo ganó Pau su primer anillo?"
+    if (players.length === 1 && /primer|ultimo|segundo/.test(q) && /cuando|que ano|en que/.test(q)) {
+      const j = players[0], ys = Object.keys(botRings(j)).map(Number).sort((a, b) => a - b);
+      if (ys.length) {
+        const k = /ultimo/.test(q) ? ys.length - 1 : (/segundo/.test(q) ? 1 : 0);
+        if (ys[k] == null) return `<b>${j.nombre}</b> solo ganó ${ys.length} anillo (${ys[0]}). ${botPlayerChip(j)}`;
+        return `<b>${j.nombre}</b> ganó su ${/ultimo/.test(q) ? 'último' : (k ? 'segundo' : 'primer')} anillo en <b>${ys[k]}</b> con ${teamInfo(botRings(j)[ys[k]]).name}${BOT_FINAL_RIVAL[ys[k]] ? `, ante ${BOT_FINAL_RIVAL[ys[k]]} en la final` : ''}. ${botPlayerChip(j)}`;
+      }
+    }
     const champs = botPlayers.map(j => ({ j, r: botRings(j), n: Object.keys(botRings(j)).length })).filter(x => x.n > 0).sort((a, b) => b.n - a.n);
     if (players.length >= 2 && /mas|menos|quien|compar|mismo/.test(q)) {
       const rs = players.map(j => ({ j, r: botRings(j), n: Object.keys(botRings(j)).length })).sort((a, b) => b.n - a.n);
@@ -7265,7 +7307,7 @@ function botAnswer(raw) {
     const gameWinner = /game ?winner|canasta ganadora|tiro ganador|sobre la bocina/.test(q);
     const qd = botQDate(q);
     const hoyQ = /dia como hoy|tal dia como hoy|on this day/.test(q);
-    const efeWord = gameWinner || /efemerid|un dia como hoy|tal dia como hoy|dia como hoy|on this day|\bhitos?\b|que paso (un|el) /.test(q) || (qd && /que (paso|ocurrio|hizo|hicieron|sucedio)|que hay/.test(q));
+    const efeWord = gameWinner || /efemerid|un dia como hoy|tal dia como hoy|dia como hoy|hoy en la historia|que (pasa|paso|ocurrio) hoy|on this day|\bhitos?\b|que paso (un|el) /.test(q) || (qd && /que (paso|ocurrio|hizo|hicieron|sucedio)|que hay/.test(q));
     if (efeWord && botExtra.efemerides.length) {
       const E = botExtra.efemerides;
       const today = new Date();
@@ -7336,8 +7378,8 @@ function botAnswer(raw) {
   {
     const bornQ = /nacio|nacimiento|cuando nacio|fecha de nacimiento|cumpleanos|cuando cumple|su cumple\b|que dia cumple/.test(q);
     const ageQ = /\bedad\b|cuantos anos|que anos tiene|anos tiene/.test(q);
-    const youngQ = /mas joven|menor edad|\bbenjamin\b/.test(q);
-    const oldQ = /mas viejo|mas veterano|mayor edad|mas mayor/.test(q);
+    const youngQ = /mas joven|menor edad|\bbenjamin\b|\bel menor de (los|todos)/.test(q);
+    const oldQ = /mas viejo|mas veterano|mayor edad|mas mayor|\bel mayor de (los|todos)|\bdecano/.test(q);
     if ((ageQ || bornQ) && players.length) {
       return players.map(j => {
         const b = botBirth(j), age = botAge(j);
