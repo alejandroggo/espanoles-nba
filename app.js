@@ -5965,7 +5965,7 @@ function botAnswer(raw) {
 
   // N27) CUMPLEAÑOS / NACIDOS EN UN MES
   {
-    const mm = q.match(/\b(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)\b/);
+    const mm = q.match(/\b(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)\b/) || (/\b(este|del|el proximo|el mes que viene)( mes)?\b/.test(q) && /\bmes\b|mes que viene/.test(q) ? [null, BOT_MESES_TXT[(new Date().getMonth() + (/proximo|que viene/.test(q) ? 1 : 0)) % 12 + 1]] : null);
     if (mm && !players.length && /cumple|nacieron|nacio|nacidos|naci(do|da)s?\b/.test(q) && !/\d/.test(q)) {
       const mo = mm[1] === 'setiembre' ? 9 : BOT_MESES_TXT.indexOf(mm[1]);
       const rows = botPlayers.map(j => ({ j, b: botBirth(j) })).filter(x => x.b && x.b.mo === mo).sort((a, b) => (a.b.d || 0) - (b.b.d || 0));
@@ -6634,6 +6634,22 @@ function botAnswer(raw) {
     return `${y === curYear ? 'Esta temporada' : `En ${drSeason(y)}`} ${ks.length === 1 ? 'hay 1 equipo' : `hay <b>${ks.length}</b> equipos`} con españoles: ${botJoinY(ks.map(k => `<b>${teamInfo(k).name}</b> (${botJoinY(by[k])})`))}.`;
   }
 
+  // N83) PREMIOS QUE NINGÚN ESPAÑOL HA GANADO
+  if (/sexto hombre|sixth man|mas mejorado|(que )?mas (ha )?mejorado|most improved|\bmip\b|clutch|jugador decisivo/.test(q) && /premio|gano|ganado|ganador|quien|alguno|algun espanol|ha sido|fue/.test(q)) {
+    const n = /sexto|sixth/.test(q) ? 'Mejor Sexto Hombre' : /clutch|decisivo/.test(q) ? 'Jugador Más Decisivo (Clutch)' : 'Jugador Más Mejorado';
+    return `Ningún español ha ganado el premio al <b>${n}</b> de la NBA. <div class="bot-sub"><a href="premios.html">Ver premios →</a></div>`;
+  }
+
+  // N84) QUIÉN DEBUTÓ ANTES ENTRE VARIOS
+  if (players.length >= 2 && /debut|llego (antes|primero)|llego a la nba/.test(q) && /primero|antes|mas tarde|despues|ultimo|mas reciente/.test(q)) {
+    const r = players.map(j => ({ j, f: j.primer_partido && j.primer_partido.fecha, n: botDateNum(j.primer_partido && j.primer_partido.fecha) })).filter(x => x.n);
+    if (r.length >= 2) {
+      const late = /mas tarde|despues|ultimo|mas reciente/.test(q);
+      r.sort((a, b) => late ? b.n - a.n : a.n - b.n);
+      return `${late ? 'El último en debutar' : 'Debutó antes'} <b>${r[0].j.nombre}</b> (${r[0].f}). ${botJoinY(r.slice(1).map(x => `${x.j.nombre} debutó el ${x.f}`))}. ${r.map(x => botPlayerChip(x.j)).join('')}`;
+    }
+  }
+
   // N16b) ENTRE VARIOS JUGADORES: más alto / pesado / mayor ("¿quién es más alto, Pau o Calderón?")
   if (players.length >= 2 && /mas (alto|bajo|pesado|ligero|mayor|joven|viejo|veterano)|mide mas|pesa mas|mayor (altura|estatura)|(quien|cual) es (el )?mayor/.test(q) && !/debut|draft|salario|cobr|gan/.test(q)) {
     const edad = /mayor|joven|viejo|veterano/.test(q) && !/altura|estatura/.test(q);
@@ -6756,7 +6772,7 @@ function botAnswer(raw) {
   }
 
   // N10) MARCAS AL ALCANCE ("¿quién está a punto de superar a otro español?", "¿qué récord puede batir Aldama?")
-  if (/a punto de (superar|batir|pasar|alcanzar)|cerca de (superar|batir|pasar|alcanzar)|puede (superar|batir|pasar)|podria (superar|batir)|marcas? al alcance|proxim[oa]s? (marcas|records|superaciones)|que records? (puede|podria)|va a superar/.test(q)) {
+  if (/a punto de (superar|batir|pasar|alcanzar)|cerca de (superar|batir|pasar|alcanzar)|puede (superar|batir|pasar)|podria (superar|batir)|marcas? al alcance|(marcas|records?) (estan|hay|tiene|tienen) al alcance|proxim[oa]s? (marcas|records|superaciones)|que records? (puede|podria)|va a superar/.test(q)) {
     let list = [];
     try { list = rwBuild({ jugadores: botPlayers }); } catch (e) { list = []; }
     if (players.length) list = list.filter(x => players.some(p => p.id === x.j.id));
@@ -6815,6 +6831,11 @@ function botAnswer(raw) {
       if (!pn.length) return `No tengo datos de lo que hizo <b>${j.nombre}</b> después de la NBA. ${botPlayerChip(j)}`;
       return `Después de la NBA, <b>${j.nombre}</b>: ${pn.map(x => typeof x === 'string' ? x : [x.equipo || x.club, x.liga, x.años || x.anios || x.years].filter(Boolean).join(', ')).join('; ')}. ${botPlayerChip(j)}`;
     }).join('<hr class="bot-hr">');
+  }
+
+  // N14a) MVP DE LAS FINALES
+  if (/mvp de (las|la) finale?s?|finals mvp|mejor jugador de (las|la) finale?s?/.test(q)) {
+    return `Ningún español ha sido MVP de las Finales. En las Finales que ganaron españoles, el MVP fue Kobe Bryant (2009 y 2010, con Pau Gasol) y Kawhi Leonard (2019, con Marc Gasol y Serge Ibaka).`;
   }
 
   // N14) FINALES DE LA NBA (no hay rondas de playoffs en la base → se dice y se dan los títulos)
@@ -7131,6 +7152,11 @@ function botAnswer(raw) {
         if (!activo) return `<b>${j.nombre}</b> ya no juega en la NBA. En toda su carrera ganó <b>${fmtDinero(j.ganancias)}</b> brutos. ${botPlayerChip(j)}`;
         return `No tengo el salario de esta temporada por separado. Lo que sí sé: <b>${j.nombre}</b> ha cobrado <b>${fmtDinero(j.ganancias_ganado != null ? j.ganancias_ganado : j.ganancias)}</b> en su carrera${fut ? ` y tiene <b>${fmtDinero(fut)}</b> firmados que le quedan por cobrar` : ''}. ${botPlayerChip(j)}<div class="bot-sub"><a href="salarios.html">Ver salarios →</a></div>`;
       }).join('<hr class="bot-hr">');
+    }
+    // "¿quién cobra más de los activos?": no hay salario por temporada → lo ganado en la carrera entre los que juegan hoy
+    if (!players.length && !team && curYear && /de los activos|en activo|actuales|esta temporada|\bahora\b|este ano/.test(q) && !salCob) {
+      const act = ranked.filter(j => botSeasonMain(j, curYear)).sort((a, b) => asc ? a.ganancias - b.ganancias : b.ganancias - a.ganancias);
+      if (act.length) return `No tengo el salario de esta temporada por separado. Entre los españoles en activo, el que ${asc ? 'menos' : 'más'} dinero suma en contratos NBA es <b>${act[0].nombre}</b>, con <b>${fmtDinero(act[0].ganancias)}</b>${act[0].ganancias_futuro ? `: ${fmtDinero(act[0].ganancias_ganado != null ? act[0].ganancias_ganado : act[0].ganancias - act[0].ganancias_futuro)} ya cobrados y ${fmtDinero(act[0].ganancias_futuro)} firmados por cobrar` : ''}. Le siguen ${botJoinY(act.slice(1, 3).map(j => `${j.nombre} (${fmtDinero(j.ganancias)})`))}. ${botPlayerChip(act[0])} <div class="bot-sub"><a href="salarios.html">Ver salarios →</a></div>`;
     }
     // dinero pendiente de cobrar (contrato firmado)
     if (salPend) {
