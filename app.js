@@ -14,7 +14,7 @@ function initTheme() {
   buildHeaderSearch();
   buildShareButton();
   buildNewsletterCta();
-  // buildChatWidget();   // Pregúntame oculto por ahora
+  buildChatWidget();
   buildCookieBanner();
   agTableTopScroll();
   // Cabeceras ordenables operables por teclado (Enter/Espacio)
@@ -220,7 +220,7 @@ const NAV_LINKS = [
   ['Línea temporal', 'linea-temporal.html'], ['Por equipo', 'por-equipo.html'], ['Comparador', 'comparador.html'],
   ['Cara a cara', 'cara-a-cara.html'], ['Parejas', 'parejas.html'], ['Gráficos', 'graficos.html'],
   ['Efemérides', 'efemerides.html'], ['Quinteto ideal', 'quinteto.html'], ['Test', 'test.html'],
-  // ['Pregúntame', 'preguntas.html'],   // oculto por ahora
+  ['PEPU', 'preguntas.html'],
 ];
 function buildNav() {
   const right = document.querySelector('.header-right');
