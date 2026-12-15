@@ -1546,7 +1546,7 @@ function renderPrFlat(rows) {
 
 function premioRowClass(tipo) {
   const t = (tipo || '').toLowerCase();
-  if (t.includes('campe')) return 'row-oro';
+  if (t.includes('campe') || t.includes('copa nba')) return 'row-oro';
   if (t === 'roy' || t === 'dpoy') return 'row-oro';
   if (t === 'all nba' || t === 'all defense') return 'row-verde';
   return '';
@@ -1554,7 +1554,7 @@ function premioRowClass(tipo) {
 
 // Orden de importancia (menor índice = más importante, arriba). Concursos siempre al final.
 // 'mvp' aquí = votos al MVP (no ganado), va en medio, no en cabeza
-const PREMIO_ORDEN = ['campeon', 'dpoy', 'roy', 'all nba', 'all defense', 'all rookie', 'mvp', 'player of the month', 'rookie of the month', 'all star', 'rising stars'];
+const PREMIO_ORDEN = ['campeon', 'copa nba', 'dpoy', 'roy', 'all nba', 'all defense', 'all rookie', 'mvp', 'player of the month', 'rookie of the month', 'all star', 'rising stars'];
 function premioPrio(tipo) {
   const t = drNorm(tipo).replace(/[^a-z0-9]+/g, ' ').trim();
   if (/concurso|triples?|mate|dunk|skill|habilidad/.test(t)) return 90;   // concursos: lo último
@@ -2736,7 +2736,7 @@ function jugPremios(j) {
   const p = [...champs, ...(j.premios || [])];
   if (!p.length) return '';
   const items = [...p].sort((a, b) => (b.year || 0) - (a.year || 0)).map(a => {
-    const hito = a.tipo === 'ROY' || a.tipo === 'DPOY' || /campe/i.test(a.tipo);
+    const hito = a.tipo === 'ROY' || a.tipo === 'DPOY' || /campe|copa nba/i.test(a.tipo);
     return `<li class="jug-award">
       <span class="jug-award-tipo${hito ? ' jug-award-hito' : ''}">${escapeHtml(a.tipo)}</span>
       <span class="td-muted">${escapeHtml([a.year, a.team, a.notas].filter(Boolean).join(' · '))}</span>
@@ -3704,6 +3704,10 @@ function jugMeta(j) {
   if (m) return `Debut ${m[1]}`;
   const ys = (j.temporadas_data || []).map(t => t.year).filter(Boolean);
   if (ys.length) return `Debut ${Math.min(...ys) - 1}`;
+  // Sin debut: si tuvo contrato two-way (TL_EXTRA de la línea temporal), se indica el año
+  const ex = TL_EXTRA.find(x => drNorm(x.nombre) === drNorm(j.nombre));
+  const tw = ex && Object.keys(ex.estado || {}).find(y => /^tw/.test(ex.estado[y]));
+  if (tw) return `Two-way ${tw}`;
   return '—';
 }
 
@@ -5214,7 +5218,7 @@ async function initTemporadasPage() {
 const POEQ_ACTIVE = {
   'santi-aldama': 'DAL',
   'hugo-gonzalez': 'BOS',
-  'sergio-de-larrea': 'MEM',
+  'sergio-de-larrea': 'DAL',
   'baba-miller': 'LAC',
   'aday-mara': 'OKC',
 };
