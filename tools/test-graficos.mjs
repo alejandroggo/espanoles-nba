@@ -65,7 +65,7 @@ test('selector: solo jugadores con partidos NBA (excluye no debutados y novatos 
 test('edad a 1 de febrero (criterio Basketball Reference)', () => {
   assert.equal(grAge(P('pau-gasol'), 2009), 28);     // 6 jul 1980
   assert.equal(grAge(P('marc-gasol'), 2009), 24);    // 29 ene 1985 → ya cumplidos el 1 de febrero
-  assert.equal(grAge(P('fernando-martin'), 1987), 25); // 25 ene 1962
+  assert.equal(grAge(P('fernando-martin'), 1987), 24); // 25 mar 1962 → aún no cumplidos el 1 de febrero
   players.forEach(j => assert.ok(grAge(j, 2020) != null, `${j.id} sin fecha de nacimiento válida`));
 });
 test('playoffs: sin TOT, una fila por año y suma de PJ = totales oficiales', () => {
