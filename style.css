@@ -2299,7 +2299,7 @@ circle.gr-ctx { fill: var(--gr-ctx); }
    SALARIOS POR EQUIPO — página oculta del menú, live
    ══════════════════════════════════════════════ */
 .se-page{--se-rowopen:color-mix(in srgb,var(--accent) 5%,var(--surface))}
-.se-wrap{max-width:1400px;margin:0 auto;padding:0 var(--space-6)}
+.se-wrap{max-width:1400px;margin:0 auto;padding:0 var(--space-6) var(--space-10)}
 .se-fpct{text-align:right;color:var(--text-muted);font-weight:700;font-size:.78rem;white-space:nowrap;width:52px;font-variant-numeric:tabular-nums}
 .se-ftbl tr:nth-child(-n+3) .se-fpct{color:var(--accent)}
 .se-intro{color:var(--text-muted);font-size:.88rem;margin:2px 0 16px;font-weight:500;max-width:64ch}
@@ -2359,3 +2359,20 @@ circle.gr-ctx { fill: var(--gr-ctx); }
 .sal-chev{display:inline-block;color:var(--text-dim);transition:transform .18s;font-size:.8em;margin-left:4px}
 #sal-table .sal-prow.open .sal-chev{transform:rotate(90deg);color:var(--accent)}
 #sal-table .sal-exp>td{padding:0;background:var(--se-rowopen,color-mix(in srgb,var(--accent) 5%,var(--surface)));border-bottom:1px solid var(--border)}
+
+/* ── TABLAS A TODO EL ANCHO (dic-2026) ──
+   En las páginas con tablas, la página entera (cabecera, hero, filtros y tabla) usa todo el
+   ancho de la pantalla en vez de la columna central de 1400px, para que todo quede alineado.
+   Las matrices (por equipo, línea temporal, cara a cara) se estiran hasta llenar el ancho
+   y siguen con scroll horizontal cuando no caben (móvil). */
+body:has(.tabla-wrap, .poeq-wrap, .tl-wrap, .se-wrap, .cc-wrap) :is(
+  .header-inner, .hero, .controles, .tmp-filterbar, .tmp-legend, .section-hint, .tbl-topscroll,
+  .tabla-wrap, .poeq-wrap, .poeq-topscroll, .tl-wrap, .tl-topscroll, .se-wrap,
+  .undrafted-wrap, .orig-wrap, .dorsales-legend, .dorsales-layout) { max-width: none; }
+body:has(.tabla-wrap, .poeq-wrap, .tl-wrap, .se-wrap, .cc-wrap) .nl-cta { max-width: none; margin-left: var(--space-6); margin-right: var(--space-6); }
+.cc-wrap { max-width: none; padding: 0 var(--space-6); }
+#poeq-table, #tl-table, .cc-table { min-width: 100%; }
+@media (max-width: 768px) {
+  .cc-wrap { padding: 0 var(--space-4); }
+  body:has(.tabla-wrap, .poeq-wrap, .tl-wrap, .se-wrap, .cc-wrap) .nl-cta { margin-left: var(--space-4); margin-right: var(--space-4); }
+}
