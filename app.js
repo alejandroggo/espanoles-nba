@@ -5505,16 +5505,16 @@ const BOT_EXAMPLES = [
 // Diccionario de estadísticas. El orden importa (triple-doble antes que triples).
 const BOT_STATS = [
   { re: /triples?\s*dobles?|triple[- ]?doble/, total: 'td_total', pg: 'td_total', label: 'triples dobles', kind: 'count' },
-  { re: /\bpunto|\bpunts?\b|putnos|puntso|\bpntos|anota|anotad|maximo anotador|max anotador|scorer|\bpts?\b/, total: 'pts_total', pg: 'pts_g', label: 'puntos', kind: 'num' },
+  { re: /\bpunto|\bpunts?\b|putnos|puntso|\bpntos|anota|anoto|anotad|maximo anotador|max anotador|scorer|\bpts?\b/, total: 'pts_total', pg: 'pts_g', label: 'puntos', kind: 'num' },
   { re: /rebote|\brbd\b|\breb\b/, total: 'rbd_total', pg: 'rbd_g', label: 'rebotes', kind: 'num' },
   { re: /asist|\bast\b|pasador|director de juego/, total: 'ast_total', pg: 'ast_g', label: 'asistencias', kind: 'num' },
-  { re: /\brobo|\bstl\b|steal/, total: 'stl_total', pg: 'stl_g', label: 'robos', kind: 'num' },
+  { re: /\brobo|\broba|\bstl\b|steal/, total: 'stl_total', pg: 'stl_g', label: 'robos', kind: 'num' },
   { re: /tapon|bloqueo|\bblk\b/, total: 'blk_total', pg: 'blk_g', label: 'tapones', kind: 'num' },
   { re: /perdida|\btov\b|turnover|perdi(o|do|eron) (mas )?balon|balones perdidos|pierden? (mas )?balon/, total: 'tov_total', pg: 'tov_g', label: 'pérdidas', kind: 'num' },
   { re: /\bfaltas\b|falta personal|\bpf\b/, total: 'pf_total', pg: 'pf_g', label: 'faltas personales', kind: 'num' },
   { re: /tiro libre|libres|\bft%/, total: 'ft_pct', pg: 'ft_pct', label: 'FT% (tiros libres)', kind: 'pct' },
   { re: /porcentaje de (tiro|campo)|tiro de campo|\bfg%|efectividad/, total: 'fg_pct', pg: 'fg_pct', label: 'FG% (tiro de campo)', kind: 'pct' },
-  { re: /porcentaje de triple|porcentaje (en|de) (tres|triples)|acierto (en|de) (tres|triples)|triple%|\b3p%|(tira|tiran|tirador|tiradores) mejor de (tres|triples)|mejor(es)? (tirador|tiradores|tira) de (tres|triples)|tiran? mejor (de|los) (tres|triples)/, total: 'tres_pct', pg: 'tres_pct', label: '3P% (triples)', kind: 'pct' },
+  { re: /porcentaje de triple|porcentaje (en|de) (tres|triples)|acierto (en|de) (tres|triples)|triple%|\b3p%|(tira|tiran|tirador|tiradores) mejor de (tres|triples)|mejor(es)? (tirador|tiradores|tira) de (tres|triples)|mejor(es)? tirador(es)?(?! de (libres|tiros libres|campo|media))|tiran? mejor (de|los) (tres|triples)/, total: 'tres_pct', pg: 'tres_pct', label: '3P% (triples)', kind: 'pct' },
   { re: /triples?|triplista|tirador de tres|\b3pm?\b/, total: 'tres_total', pg: 'tres_g', label: 'triples', kind: 'num' },
   { re: /minuto|\bmin\b/, total: 'min_total', pg: 'min_g', label: 'minutos', kind: 'num' },
   { re: /\btemporadas\b|\bcampañas\b|\bcampanas\b/, total: '_temporadas', pg: '_temporadas', label: 'temporadas', kind: 'count' },
@@ -6290,6 +6290,54 @@ function botAnswer(raw) {
       const e = td[0], j = botPlayers.find(p => drNorm(p.nombre) === drNorm(e.jugador));
       return `El triple-doble más antiguo ${players.length ? `de <b>${e.jugador}</b>` : 'de un español'} que tengo registrado es del <b>${(n => n ? `${n % 100} de ${BOT_MESES_TXT[Math.floor(n / 100) % 100]} de ${Math.floor(n / 10000)}` : e.fecha)(botDateNum(e.fecha))}</b>: ${e.hito}${j ? ` ${botPlayerChip(j)}` : ''} <div class="bot-sub"><a href="efemerides.html">Ver las efemérides →</a></div>`;
     }
+  }
+
+  // N55) RÉCORDS EN EL DEBUT ("¿quién debutó con más puntos?")
+  if (!players.length && stat && /debut|estreno|primer partido/.test(q) && /quien|mas|mejor|record|cual/.test(q)) {
+    const k = { pts_total: 'pts', rbd_total: 'rbd', ast_total: 'ast', stl_total: 'stl', blk_total: 'blk', tres_total: 'tres_m' }[stat.total];
+    if (k) {
+      const rows = botPlayers.filter(j => j.primer_partido && j.primer_partido.fecha && j.primer_partido[k] != null).map(j => ({ j, v: +j.primer_partido[k] })).sort((a, b) => b.v - a.v);
+      if (rows.length) {
+        const { tied, next } = botTies(rows, x => String(x.v));
+        const p = tied[0].j.primer_partido;
+        const lead = tied.length > 1 ? `El mejor debut de un español en ${stat.label} es de <b>${tied[0].v}</b>, compartido por ${botJoinY(tied.map(x => `<b>${x.j.nombre}</b>`))}.` : `El español que debutó con más ${stat.label} es <b>${tied[0].j.nombre}</b>: <b>${tied[0].v}</b> el ${p.fecha} con ${teamInfo(p.equipo).name} frente a ${teamInfo(p.rival).name}.`;
+        return `${lead}${next ? ` Le sigue <b>${next.j.nombre}</b> (${next.v}).` : ''} ${tied.map(x => botPlayerChip(x.j)).join('')}${botMore(`<ol class="bot-rank">${rows.slice(0, 8).map(x => `<li><span>${x.j.nombre}</span><b>${x.v}</b></li>`).join('')}</ol>`)}<div class="bot-sub"><a href="debut.html">Ver todos los debuts →</a></div>`;
+      }
+    }
+  }
+
+  // N56) NOVATOS DE LA TEMPORADA EN CURSO ("¿quién es el novato con más puntos?")
+  if (!players.length && curYear && /novato|rookie|debutante/.test(q) && !/del ano|of the|del mes|rookie of|all ?rookie|rising/.test(q) && (stat || /cuantos|quienes|que espanoles|hay/.test(q))) {
+    const rk = botPlayers.filter(j => { const ys = (j.temporadas_data || []).map(t => t.year); return ys.length && Math.min(...ys) === curYear; });
+    if (rk.length) {
+      if (!stat) return `Esta temporada (${drSeason(curYear)}) ${rk.length === 1 ? 'hay 1 novato español' : `hay <b>${rk.length}</b> novatos españoles`} en la NBA: ${botJoinY(rk.map(j => `<b>${j.nombre}</b> (${teamInfo(botCurTeam(j, curYear)).name})`))}. ${rk.map(botPlayerChip).join('')}`;
+      const pg = perGame || stat.kind === 'pct';
+      const rows = rk.map(j => { const m = botSeasonMain(j, curYear); if (!m) return null; const v = stat.kind === 'pct' ? m[stat.pg] : (stat.total === 'partidos' ? m.g : (pg ? m[stat.pg] : Math.round((m[stat.pg] || 0) * (m.g || 0)))); return v != null ? { j, v } : null; }).filter(Boolean).sort((a, b) => asc ? a.v - b.v : b.v - a.v);
+      if (rows.length) {
+        const f = v => stat.kind === 'pct' ? fmtPct(v) : (pg && stat.kind === 'num' ? fmtDec1(v) : fmtEnt(v));
+        return `Entre los novatos españoles de esta temporada (${drSeason(curYear)}), el que lleva ${asc ? 'menos' : 'más'} <b>${stat.label}</b>${pg && stat.kind === 'num' ? ' por partido' : ''} es <b>${rows[0].j.nombre}</b>, con <b>${f(rows[0].v)}</b>${rows.length > 1 ? `. Le ${rows.length > 2 ? 'siguen' : 'sigue'} ${botJoinY(rows.slice(1).map(x => `${x.j.nombre} (${f(x.v)})`))}` : ''}. ${botPlayerChip(rows[0].j)}`;
+      }
+    }
+  }
+
+  // N57) UN SOLO EQUIPO EN TODA LA CARRERA
+  if (!players.length && /solo (en |con )?un equipo|un solo equipo|un unico equipo|unico equipo|mismo equipo (toda|en toda)|toda su carrera (en|con) (el mismo|un) equipo|nunca (cambio|cambiaron) de equipo|jugador franquicia/.test(q)) {
+    const rows = botPlayers.filter(j => (j.partidos || 0) > 0 && botTeamsOf(j).length === 1);
+    if (!rows.length) return `Ningún español ha jugado toda su carrera NBA en un solo equipo.`;
+    return `${rows.length === 1 ? 'Solo 1 español ha' : `<b>${rows.length}</b> españoles han`} jugado en un único equipo de la NBA: ${botJoinY(rows.map(j => `<b>${j.nombre}</b> (${teamInfo(botTeamsOf(j)[0]).name}, ${fmtEnt(j.partidos)} partidos)`))}.${curYear ? ` Ojo: los que siguen en activo aún pueden cambiar.` : ''} ${rows.slice(0, 5).map(botPlayerChip).join('')}`;
+  }
+
+  // N58) QUÉ ES LA SUMMER LEAGUE
+  if (/(que es|que son|en que consiste|para que sirve) (la )?(summer league|liga de verano)/.test(q)) {
+    const n = new Set(botExtra.summer_league.map(s => s.jugador)).size;
+    return `La Summer League es la liga de verano de la NBA: se juega en julio, sobre todo en Las Vegas, y los equipos la usan para probar a novatos, jugadores jóvenes y aspirantes a un contrato. Sus partidos no cuentan para las estadísticas de la NBA.${n ? ` La han jugado <b>${n}</b> españoles.` : ''} <div class="bot-sub"><a href="summer-league.html">Ver la Summer League →</a></div>`;
+  }
+
+  // N59) TOTAL DE TRIPLES-DOBLES DE TODOS LOS ESPAÑOLES
+  if (!players.length && /triples? dobles?|triple[- ]?doble/.test(q) && /en total|entre todos|cuantos hay|suman|todos los espanoles|cuantos triples? dobles? (hay|han)/.test(q)) {
+    const rows = botPlayers.filter(j => j.td_total > 0).sort((a, b) => b.td_total - a.td_total);
+    const tot = rows.reduce((s, j) => s + j.td_total, 0);
+    return `Entre todos, los españoles suman <b>${tot}</b> triples-dobles en la NBA (liga regular), repartidos entre ${rows.length} jugadores: ${botJoinY(rows.map(j => `${j.nombre} (${j.td_total})`))}. ${botPlayerChip(rows[0])}`;
   }
 
   // N16b) ENTRE VARIOS JUGADORES: más alto / pesado / mayor ("¿quién es más alto, Pau o Calderón?")
@@ -7151,7 +7199,7 @@ function botAnswer(raw) {
 
   // E7) EDAD / NACIMIENTO
   {
-    const bornQ = /nacio|nacimiento|cuando nacio|fecha de nacimiento|cumpleanos/.test(q);
+    const bornQ = /nacio|nacimiento|cuando nacio|fecha de nacimiento|cumpleanos|cuando cumple|su cumple\b|que dia cumple/.test(q);
     const ageQ = /\bedad\b|cuantos anos|que anos tiene|anos tiene/.test(q);
     const youngQ = /mas joven|menor edad|\bbenjamin\b/.test(q);
     const oldQ = /mas viejo|mas veterano|mayor edad|mas mayor/.test(q);

@@ -51,7 +51,7 @@ Sitio **100% estático, vanilla JS** (sin framework ni build). Toda la lógica v
 - **Export a imagen (canvas, sin librerías):** `qntBlob()` (canvas→PNG) + builders `cmpBuildImage`, `grBuildImage`, `qntBuildImage`, `retoBuildImage`, `pjBuildImage`. Plantilla PNG oscura con franjas de bandera. Reutilizar este motor para cualquier imagen nueva.
 - Analítica: `track(evento, params)` (falla en silencio si no hay gtag).
 
-**Caché:** cache-busting `?v=N` en `app.js` y `style.css` en TODAS las páginas. **Al cambiar `app.js`/`style.css` hay que subir N** (hoy **v=227**) con `sed -i 's/?v=227/?v=228/g' *.html`. [verificado]
+**Caché:** cache-busting `?v=N` en `app.js` y `style.css` en TODAS las páginas. **Al cambiar `app.js`/`style.css` hay que subir N** (hoy **v=228**) con `sed -i 's/?v=228/?v=229/g' *.html`. [verificado]
 
 **Despliegue** [verificado/decisión]: sin `vercel.json` ni workflows → sitio estático. **Push a `main` → Vercel despliega automáticamente** en el dominio. El bot de Apps Script también commitea a `main`. No publicar sin autorización (ver §4).
 
@@ -112,7 +112,7 @@ Todas verificadas por sus `init…Page()` en `app.js` y su `.html`:
 ## 7. Estado actual y próximos pasos
 **Hechos verificados (repo):**
 - Menú (`NAV_LINKS`) enlaza todas las secciones, PEPU incluido (encendido dic-2026, con widget flotante). `parejas.html` y `cara-a-cara.html` están en el menú y en la portada.
-- `data.json`: **30 jugadores** (Eli Ndiaye incluido). Caché en **v=227**.
+- `data.json`: **30 jugadores** (Eli Ndiaye incluido). Caché en **v=228**.
 - Gráficos (líneas/dispersión/barras), comparador, salarios (con "por equipo"), parejas, cara a cara y PEPU: funcionando.
 
 **Hecho este ciclo (desplegado):**
@@ -125,6 +125,7 @@ Todas verificadas por sus `init…Page()` en `app.js` y su `.html`:
 - PEPU, 6ª tanda: preguntas en inglés (traducción de palabras clave), Copa NBA (campeones desde `premios` tipo `Copa NBA`), fuera de la NBA (selección/ACB/Euroliga), qué es PEPU, dato curioso al azar, «cuántos años jugó» = temporadas, retirados vs en activo, cumpleaños de hoy/próximo, salario anual (no hay: se explica), pareja con más victorias (`data/parejas.json`), jugador con un equipo sin estadística, españoles de un equipo en una temporada, «quién tira mejor de tres» = 3P%, sin estadísticas avanzadas (PER/+-), premios agrupados por tipo. 500 preguntas de prueba.
 - PEPU, 7ª tanda: «quién jugó más (playoffs)» = partidos, veces en playoffs de un jugador, pérdidas («perdió más balones»), erratas en «puntos», apodos (Chacho, la Bomba), comparar dos jugadores en playoffs, quién ganó más dinero entre dos, temporada de novato / primera / última, anillo con un equipo, nacidos en una ciudad (BIO), quinteto ideal por posición, lo cobrado con un equipo, «por quién lo traspasaron», recuento de traspasados, lista de bases/pívots, efemérides de un mes. 600 preguntas de prueba.
 - PEPU, 8ª tanda: temporada en curso en presente («es», «juegan»), «quién está jugando mejor», equipo + «ahora»/«juega alguno», «quién juega con X», cuándo pasó X de una cifra y quién llegó antes, cuánto tenía a cierta edad, umbrales («cuántos tienen más de 5000 puntos», «más de 30 en un partido»), «quién metió 46», «mejor partido» y «mejor temporada», primer/último equipo, muerte de Fernando Martín, más alto/bajo en activo, «pesa menos», zurdos/G League (sin dato), jugadores solo de Summer League, derechos de draft, edad al ganar el anillo y campeón más joven, primer triple-doble (efemérides), comparar anillos entre dos, alias de ciudades (Oklahoma, Toronto…). 700 preguntas de prueba.
+- PEPU, 9ª tanda: récords en el debut («¿quién debutó con más puntos?»), novatos de la temporada en curso, jugadores de un solo equipo, qué es la Summer League, total de triples-dobles de todos, «cuándo cumple años», «anotó» y «roba» como estadística, «mejor tirador» = 3P%. 800 preguntas de prueba.
 - PEPU en duelos: **% de victorias** del líder + **ganador de cada serie de playoffs** (`botDueloMsg`).
 - **Eli Ndiaye** completo en toda la web + action card (ver §4).
 - Cara a cara / Parejas públicas; matriz con columna **% V**.
