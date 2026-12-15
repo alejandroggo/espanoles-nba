@@ -52,10 +52,12 @@ test('TOT = media ponderada de los parciales en todos los traspasos', () => {
     });
   });
 });
-test('descarta filas sin año (year 0) y sin partidos (temporada 2026-27 sin empezar)', () => {
+test('descarta filas sin año (year 0) y sin partidos (temporada sin empezar)', () => {
   J.forEach(j => ['reg', 'po'].forEach(c => grSeasonRows(j, c).forEach(r => { assert.ok(r.year > 0); assert.ok(r.g > 0); })));
-  assert.ok(!grSeasonRows(P('santi-aldama'), 'reg').some(r => r.year === 2027));
   assert.ok(!grSeasonRows(P('pau-gasol'), 'reg').some(r => r.year === 0));
+  // Caso fijo, sin depender del calendario: temporada nueva con 0 PJ y fila sin año
+  const fake = { temporadas_data: [{ year: 2030, team: 'DAL', g: 0 }, { year: 0, team: '', g: 5 }, { year: 2029, team: 'DAL', g: 10 }] };
+  assert.equal(grSeasonRows(fake, 'reg').map(r => r.year).join(','), '2029');
 });
 test('selector: solo jugadores con partidos NBA (excluye no debutados y novatos sin partidos)', () => {
   const ids = players.map(j => j.id);
