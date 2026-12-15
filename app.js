@@ -6661,7 +6661,7 @@ function botAnswer(raw) {
   }
 
   // N86) CUÁNTOS ESPAÑOLES TIENEN PREMIOS
-  if (!players.length && /(cuantos|que|quienes|cuales) espanoles (han ganado|tienen|ganaron|con) (algun )?(premios?|galardon|reconocimiento)|espanoles (premiados|con premios)/.test(q)) {
+  if (!players.length && /(cuantos|que|quienes|cuales) espanoles (han ganado|tienen|ganaron|con) (algun )?(premios?|galardon|reconocimiento)|espanoles (premiados|con premios)|^(cuantos|quienes) (han ganado|ganaron) (algo|algun premio)/.test(q)) {
     const rows = botPlayers.map(j => ({ j, n: (j.premios || []).filter(p => !/votos/i.test(p.tipo || '')).length })).filter(x => x.n).sort((a, b) => b.n - a.n);
     return `<b>${rows.length}</b> españoles tienen algún premio o reconocimiento individual en la NBA (All-Star, All-NBA, All-Rookie, concursos…). El que más acumula es <b>${rows[0].j.nombre}</b> (${rows[0].n}); le siguen ${botJoinY(rows.slice(1, 3).map(x => `${x.j.nombre} (${x.n})`))}. ${botPlayerChip(rows[0].j)} <div class="bot-sub"><a href="premios.html">Ver premios →</a></div>`;
   }
@@ -6670,6 +6670,20 @@ function botAnswer(raw) {
   if (/jugador(es)? de la semana|player of the week/.test(q)) {
     const m = botPlayers.filter(j => (j.premios || []).some(p => p.tipo === 'Player of the Month'));
     return `No tengo registrados los Jugadores de la Semana.${m.length ? ` Sí los del Mes: ${botJoinY(m.map(j => `<b>${j.nombre}</b>`))}.` : ''} <div class="bot-sub"><a href="premios.html">Ver premios →</a></div>`;
+  }
+
+  // N88) MÁS PARTIDOS O TEMPORADAS CON UN MISMO EQUIPO
+  if (!players.length && !team && /(mas|menos) (partidos|temporadas) (en|con) (un|el mismo|un solo|una misma) (equipo|franquicia)|(mas|menos) (partidos|temporadas) en una (sola |misma )?franquicia/.test(q)) {
+    const temp = /temporadas/.test(q);
+    const rows = [];
+    botPlayers.forEach(j => {
+      const by = {};
+      (j.temporadas_data || []).forEach(t => { if (!t.team || t.team === 'TOT') return; const k = t.team === 'BRK' ? 'BKN' : t.team; by[k] = by[k] || { g: 0, ys: new Set() }; by[k].g += t.g || 0; by[k].ys.add(t.year); });
+      Object.entries(by).forEach(([k, v]) => rows.push({ j, k, v: temp ? v.ys.size : v.g }));
+    });
+    rows.sort((a, b) => b.v - a.v);
+    const w = temp ? 'temporadas' : 'partidos';
+    return `El español con más ${w} en un mismo equipo es <b>${rows[0].j.nombre}</b>: <b>${fmtEnt(rows[0].v)}</b> con ${teamInfo(rows[0].k).name}. Le siguen ${botJoinY(rows.slice(1, 3).map(r => `${r.j.nombre} (${fmtEnt(r.v)}, ${teamInfo(r.k).name})`))}. ${botPlayerChip(rows[0].j)}`;
   }
 
   // N16b) ENTRE VARIOS JUGADORES: más alto / pesado / mayor ("¿quién es más alto, Pau o Calderón?")
@@ -6772,7 +6786,7 @@ function botAnswer(raw) {
     return players.map(j => {
       const b = BIO[drNorm(j.nombre)] || {};
       const parts = [];
-      if (wantH) parts.push(b.altura ? `mide <b>${b.altura}</b>` : null);
+      if (wantH) parts.push(b.altura ? `mide <b>${b.altura}</b>${/\bpies\b|feet|\bft\b|pulgadas/.test(q) ? (() => { const cm = Math.round(parseFloat(String(b.altura).replace(',', '.')) * 100), inch = Math.round(cm / 2.54); return cm ? ` (${Math.floor(inch / 12)}'${inch % 12}")` : ''; })() : ''}` : null);
       if (wantW) parts.push(b.peso ? `pesa <b>${b.peso}</b>` : null);
       if (wantO) parts.push(b.origen ? `nació en <b>${b.origen}</b>` : null);
       const ok = parts.filter(Boolean);
@@ -6834,6 +6848,9 @@ function botAnswer(raw) {
   }
 
   // N13) LO QUE NO ESTÁ EN LOS DATOS: lesiones, calendario, último partido, vida después de la NBA
+  if (/\bcapitan(es)?\b/.test(q) && !/seleccion|espana/.test(q)) {
+    return `No tengo quién es el capitán de cada equipo. Puedo decirte en qué equipo juega cada español, su dorsal o sus estadísticas.`;
+  }
   if (/lesion|lesionad|injur|baja medica/.test(q) && !stat) {
     return `No tengo información de lesiones: PEPU solo trabaja con estadísticas, salarios, premios y la historia de cada jugador.`;
   }
@@ -6900,7 +6917,7 @@ function botAnswer(raw) {
   }
 
   // N17) DEBUTARON EN UN AÑO NATURAL ("¿qué españoles debutaron en 2024?")
-  if (!players.length && /debut/.test(q) && /\b(19[89]\d|20[0-3]\d)\b/.test(q) && !/-\d{2}\b/.test(text)) {
+  if (!players.length && /debut|entr(o|aron) en la nba|lleg(o|aron) a la nba|empez(o|aron) en la nba/.test(q) && /\b(19[89]\d|20[0-3]\d)\b/.test(q) && !/-\d{2}\b/.test(text)) {
     const y = +q.match(/\b(19[89]\d|20[0-3]\d)\b/)[1];
     const deb = botPlayers.filter(j => j.primer_partido && j.primer_partido.fecha && Math.floor((botDateNum(j.primer_partido.fecha) || 0) / 10000) === y)
       .sort((a, b) => botDateNum(a.primer_partido.fecha) - botDateNum(b.primer_partido.fecha));
@@ -7164,9 +7181,10 @@ function botAnswer(raw) {
   }
 
   // 2) DINERO / SALARIO
-  if (/dinero|cuanto (ha )?gan|ganad|salario|sueldo|cobr|euros|dolar|\$|pagad|\bpago\b|pagaron|\bpaga\b/.test(q) && !stat && !/concurso|anillo|premio|\bmvp\b|all.?star|titulo|campeonato|mates|partidos? ganad/.test(q)) {
+  if (/dinero|cuanto (ha )?gan|ganad|salario|sueldo|cobr|euros|dolar|\$|pagad|\bpago\b|pagaron|\bpaga\b|(cuanto vale|valor del|cuando (acaba|termina|vence)|hasta cuando (es|tiene|dura)|duracion del) (el |su )?contrato/.test(q) && !stat && !/concurso|anillo|premio|\bmvp\b|all.?star|titulo|campeonato|mates|partidos? ganad/.test(q)) {
     const ranked = botPlayers.filter(j => j.ganancias).sort((a, b) => b.ganancias - a.ganancias);
-    const salPend = /pendiente|por cobrar|le queda|falta por cobrar|firmad|por ganar|\bfuturo\b/.test(q);
+    const salPend = /pendiente|por cobrar|le queda|falta por cobrar|firmad|por ganar|\bfuturo\b|contrato/.test(q);
+    const ctrEnd = /(cuando (acaba|termina|vence)|hasta cuando|duracion del) (el |su |es |tiene |dura )?(el |su )?contrato/.test(q);
     const salCob = /cobrad|ha cobrado|\bcobro\b|realmente (ha )?gan|de verdad/.test(q);
     // "¿Cuánto cobra Aldama?" (presente): no hay salario por temporada en la base → carrera + firmado pendiente
     if (year != null && year !== curYear && !salPend) return `No tengo el salario de cada temporada por separado, solo lo ganado en toda la carrera${players.length ? `: ${botJoinY(players.map(j => `<b>${j.nombre}</b> ${j.ganancias ? fmtDinero(j.ganancias) : 'sin dato'}`))}` : `. El que más ha ganado es <b>${ranked[0].nombre}</b> (${fmtDinero(ranked[0].ganancias)})`}. <div class="bot-sub"><a href="salarios.html">Ver salarios →</a></div>`;
@@ -7191,7 +7209,7 @@ function botAnswer(raw) {
         return players.map(j => {
           const fut = j.ganancias_futuro || 0;
           if (!fut) return `<b>${j.nombre}</b> no tiene dinero pendiente de cobrar: ya ha cobrado todo lo firmado${j.ganancias ? ` (<b>${fmtDinero(j.ganancias_ganado != null ? j.ganancias_ganado : j.ganancias)}</b>)` : ''}. ${botPlayerChip(j)}`;
-          return `A <b>${j.nombre}</b> le quedan por cobrar <b>${fmtDinero(fut)}</b> de contrato firmado (ya ha cobrado ${fmtDinero(j.ganancias_ganado || 0)}). ${botPlayerChip(j)}`;
+          return `${ctrEnd ? 'No tengo en qué temporada termina su contrato. ' : ''}A <b>${j.nombre}</b> le quedan por cobrar <b>${fmtDinero(fut)}</b> de contrato firmado (ya ha cobrado ${fmtDinero(j.ganancias_ganado || 0)}). ${botPlayerChip(j)}`;
         }).join('<hr class="bot-hr">');
       }
       const pend = botPlayers.filter(j => (j.ganancias_futuro || 0) > 0).sort((a, b) => b.ganancias_futuro - a.ganancias_futuro);
@@ -7427,11 +7445,11 @@ function botAnswer(raw) {
 
   // E4) TRANSACCIONES / MOVIMIENTOS DE MERCADO
   {
-    const trxWord = /transaccion|traspas|fichaj|ficho|ficharon|cuando llego a|como llego a|cortad|\bcorto\b|cortaron|waiver|agente libre|renovacion|renovo|extension|movimientos?|renuncia de derechos/.test(q);
+    const trxWord = /transaccion|traspas|cambiaron|lo cambiaron|\bfirmo\b|cuando firmo|contrato rookie|fichaj|ficho|ficharon|cuando llego a|como llego a|cortad|\bcorto\b|cortaron|waiver|agente libre|renovacion|renovo|extension|movimientos?|renuncia de derechos/.test(q);
     if (trxWord && botExtra.transacciones.length) {
       const T = botExtra.transacciones;
       const TRX = [
-        { re: /traspas/, tipo: 'Traspasado', label: 'traspasado', noun: 'traspasos' },
+        { re: /traspas|cambiaron|a cambio de/, tipo: 'Traspasado', label: 'traspasado', noun: 'traspasos' },
         { re: /cortad|\bcorto\b|cortaron/, tipo: 'Cortado', label: 'cortado', noun: 'cortes' },
         { re: /waiver/, tipo: 'Waivers', label: 'pasado por waivers', noun: 'waivers' },
         { re: /agente libre/, tipo: 'Agente libre', label: 'firmado como agente libre', noun: 'fichajes como agente libre' },
@@ -7473,8 +7491,9 @@ function botAnswer(raw) {
           mine.forEach(r => { byType[r.tipo] = (byType[r.tipo] || 0) + 1; });
           const resumen = Object.entries(byType).sort((a, b) => b[1] - a[1]).map(([t, n]) => `${t.toLowerCase()}: ${n}`).join(', ');
           const last = mine[0], dest = last.equipo2 || last.equipo1;
-          if (trx && (/cuando|fecha|que dia|por quien|a cambio|operacion|por que jugadores|con quien/.test(q) || team)) {
+          if (trx && (/cuando|fecha|que dia|por quien|a cambio|operacion|por que jugadores|con quien|a que equipo|a donde|adonde|cambiaron|a quien|\b(19|20)\d\d\b/.test(q) || team)) {
             let rs = mine.filter(r => r.tipo === trx.tipo);
+            const yq = q.match(/\b((?:19|20)\d\d)\b/); if (yq) { const f = rs.filter(r => Math.floor((botDateNum(r.fecha) || 0) / 10000) === +yq[1]); if (f.length) rs = f; }
             if (team) { const tn = botNorm(teamInfo(team).name); const f = rs.filter(r => botNorm(r.equipo2 || r.equipo1).includes(tn) || botNorm(r.equipo1).includes(tn)); if (f.length) rs = f; }
             if (!rs.length) return `No me consta que <b>${j.nombre}</b> haya sido ${trx.label}${team ? ` con ${teamInfo(team).name}` : ''}. ${botPlayerChip(j)}`;
             const fd = r => { const n = botDateNum(r.fecha); return n ? `${n % 100} de ${BOT_MESES_TXT[Math.floor(n / 100) % 100]} de ${Math.floor(n / 10000)}` : r.fecha; };
@@ -7490,6 +7509,11 @@ function botAnswer(raw) {
               const como = r.tipo === 'Traspasado' ? `traspasado desde ${r.equipo1}` : r.tipo.toLowerCase();
               return `<b>${j.nombre}</b> llegó a <b>${teamInfo(team).name}</b> el <b>${f}</b> (${como}${r.otros ? `, en una operación con ${r.otros.replace(/^Derechos/, 'los derechos')}` : ''}). ${botPlayerChip(j)}`;
             }
+          }
+          if (!trx && /firmo|firma|fichaje|ficho|contrato/.test(q)) {
+            const sg = mine.filter(r => /Firma|Agente libre|Renovación|Extensión/.test(r.tipo));
+            const fd = r => { const n = botDateNum(r.fecha); return n ? `${n % 100} de ${BOT_MESES_TXT[Math.floor(n / 100) % 100]} de ${Math.floor(n / 10000)}` : r.fecha; };
+            if (sg.length) return `Últimas firmas de <b>${j.nombre}</b>: ${sg.slice(0, 3).map(r => `${r.tipo.toLowerCase()} con ${r.equipo1 || '—'} el <b>${fd(r)}</b>${r.notas && /\$/.test(r.notas) ? ` (${r.notas})` : ''}`).join('; ')}. ${botPlayerChip(j)}`;
           }
           if (trx) {
             const n = byType[trx.tipo] || 0;
