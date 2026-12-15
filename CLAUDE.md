@@ -51,7 +51,7 @@ Sitio **100% estático, vanilla JS** (sin framework ni build). Toda la lógica v
 - **Export a imagen (canvas, sin librerías):** `qntBlob()` (canvas→PNG) + builders `cmpBuildImage`, `grBuildImage`, `qntBuildImage`, `retoBuildImage`, `pjBuildImage`. Plantilla PNG oscura con franjas de bandera. Reutilizar este motor para cualquier imagen nueva.
 - Analítica: `track(evento, params)` (falla en silencio si no hay gtag).
 
-**Caché:** cache-busting `?v=N` en `app.js` y `style.css` en TODAS las páginas. **Al cambiar `app.js`/`style.css` hay que subir N** (hoy **v=237**) con `sed -i 's/?v=237/?v=238/g' *.html`. [verificado]
+**Caché:** cache-busting `?v=N` en `app.js` y `style.css` en TODAS las páginas. **Al cambiar `app.js`/`style.css` hay que subir N** (hoy **v=238**) con `sed -i 's/?v=238/?v=239/g' *.html`. [verificado]
 
 **Despliegue** [verificado/decisión]: sin `vercel.json` ni workflows → sitio estático. **Push a `main` → Vercel despliega automáticamente** en el dominio. El bot de Apps Script también commitea a `main`. No publicar sin autorización (ver §4).
 
@@ -112,7 +112,7 @@ Todas verificadas por sus `init…Page()` en `app.js` y su `.html`:
 ## 7. Estado actual y próximos pasos
 **Hechos verificados (repo):**
 - Menú (`NAV_LINKS`) enlaza todas las secciones, PEPU incluido (encendido dic-2026, con widget flotante). `parejas.html` y `cara-a-cara.html` están en el menú y en la portada.
-- `data.json`: **30 jugadores** (Eli Ndiaye incluido). Caché en **v=237**.
+- `data.json`: **30 jugadores** (Eli Ndiaye incluido). Caché en **v=238**.
 - Gráficos (líneas/dispersión/barras), comparador, salarios (con "por equipo"), parejas, cara a cara y PEPU: funcionando.
 
 **Hecho este ciclo (desplegado):**
@@ -135,6 +135,7 @@ Todas verificadas por sus `init…Page()` en `app.js` y su `.html`:
 - PEPU, 16ª tanda: altura en pies, capitán (sin dato), «quién entró en la NBA en 2021» = debuts del año, traspasos de un año concreto y «por quién lo cambiaron / a quién traspasaron», últimas firmas de un jugador (con lo que dice la transacción), contrato: lo que le queda por cobrar (sin fecha de fin), «cuántos han ganado algo» = premios, más partidos/temporadas con un mismo equipo. 1500 preguntas de prueba.
 - PEPU, 17ª tanda: diferencia entre dos jugadores («cuántos puntos le saca»), totales sumando playoffs, cuándo y contra quién fue un máximo (efemérides CAREER-HIGH), próximo en activo en llegar a una cifra, último triple-doble, «quién tiene más» dentro de una familia, récord de una temporada («la temporada con más…»), cuántos promediaron N en una temporada, novatos de toda la historia, MVP y convocados del All-Star por año, draft por rondas (último de primera ronda, franquicia que más eligió), partidos de N puntos y noticias/resultados/favoritos a premios/«cuándo vuelve» (sin dato, se explica), «el más premiado». 1600 preguntas de prueba.
 - PEPU, 18ª tanda: finales de la NBA jugadas, ganadas y perdidas (`BOT_FINAL_PERDIDA`: Pau 2008, Ibaka 2012) y «quién jugó la final de un año», primeros playoffs de un jugador, finales de conferencia (sin dato), novatos de esta temporada frente a los de la historia. 1660 preguntas de prueba.
+- PEPU, 19ª tanda: cuántos españoles han ganado más de N millones, «cuándo superará X a Y» (puntos por defecto, a su ritmo). 1710 preguntas de prueba.
 - PEPU en duelos: **% de victorias** del líder + **ganador de cada serie de playoffs** (`botDueloMsg`).
 - **Eli Ndiaye** completo en toda la web + action card (ver §4).
 - Cara a cara / Parejas públicas; matriz con columna **% V**.

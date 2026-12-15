@@ -6026,8 +6026,19 @@ function botAnswer(raw) {
     if (nd.length) return `${nd.length === 1 ? '1 español no llegó' : `<b>${nd.length}</b> españoles no llegaron`} a debutar en la NBA: ${botJoinY(nd.map(j => `<b>${j.nombre}</b>${j.draft_anio ? ` (draft ${j.draft_anio}${j.draft_pick ? `, #${j.draft_pick}` : ''})` : ' (sin draft)'}`))}. <div class="bot-sub"><a href="draft.html">Ver el draft →</a></div>`;
   }
 
+  // N100) CUÁNTOS ESPAÑOLES HAN GANADO MÁS DE N MILLONES
+  {
+    const mm = q.match(/(mas de|por encima de|superan?|pasan? de|al menos) (\d{1,3})( |\.)?(millones|m\b)/);
+    if (mm && !players.length && /cuantos|quienes|que espanoles|quien/.test(q) && /gana|cobra|dinero|millones/.test(q)) {
+      const n = +mm[2] * 1e6, l = botPlayers.filter(j => (j.ganancias || 0) > n).sort((a, b) => b.ganancias - a.ganancias);
+      if (!l.length) return `Ningún español ha ganado más de ${mm[2]} millones de dólares en la NBA. El que más, ${botPlayers.slice().sort((a, b) => (b.ganancias || 0) - (a.ganancias || 0))[0].nombre}.`;
+      return `${l.length === 1 ? 'Solo 1 español ha ganado' : `<b>${l.length}</b> españoles han ganado`} más de ${mm[2]} millones de dólares en la NBA (contando contratos firmados): ${botJoinY(l.map(j => `<b>${j.nombre}</b> (${fmtDinero(j.ganancias)})`))}. <div class="bot-sub"><a href="salarios.html">Ver salarios →</a></div>`;
+    }
+  }
+
   // N29) CUÁNTO LE FALTA A X PARA SUPERAR A Y
-  if (players.length === 2 && stat && stat.total && stat.kind !== 'pct' && /\bfalta|faltan|para (superar|alcanzar|pasar|igualar|adelantar)/.test(q)) {
+  if (players.length === 2 && !stat && /cuando (superara|alcanzara|pasara|adelantara)|va a (superar|pasar|adelantar)/.test(q)) stat = BOT_STATS.find(x => x.total === 'pts_total');
+  if (players.length === 2 && stat && stat.total && stat.kind !== 'pct' && /\bfalta|faltan|para (superar|alcanzar|pasar|igualar|adelantar)|cuando (superara|alcanzara|pasara|adelantara)|va a (superar|pasar|adelantar)/.test(q)) {
     const posOf = j => { const ix = botNorm(j.nombre).split(' ').filter(w => w.length > 2).map(w => q.indexOf(w)).filter(i => i >= 0); return ix.length ? Math.min(...ix) : 999; };
     const [a, b] = players.slice().sort((x, y) => posOf(x) - posOf(y)), va = a[stat.total], vb = b[stat.total];
     if (va != null && vb != null) {
