@@ -6805,6 +6805,22 @@ function botAnswer(raw) {
     return `El español con más ${w} en un mismo equipo es <b>${rows[0].j.nombre}</b>: <b>${fmtEnt(rows[0].v)}</b> con ${teamInfo(rows[0].k).name}. Le siguen ${botJoinY(rows.slice(1, 3).map(r => `${r.j.nombre} (${fmtEnt(r.v)}, ${teamInfo(r.k).name})`))}. ${botPlayerChip(rows[0].j)}`;
   }
 
+  // N101) NOMBRES Y APELLIDOS ("¿cuántos españoles se llaman Sergio?", "apellido más repetido")
+  {
+    const nm = q.match(/se llaman? ([a-z]+)|(?:de|con el) nombre (?:de )?([a-z]+)/);
+    if (nm && !/nombre (mas|completo)/.test(q)) {
+      const w = nm[1] || nm[2], l = botPlayers.filter(j => drNorm(j.nombre).split(/\s+/)[0] === w);
+      if (!l.length) return `Ningún español de la base se llama ${w.charAt(0).toUpperCase() + w.slice(1)}.`;
+      return `${l.length === 1 ? '1 español se llama' : `<b>${l.length}</b> españoles se llaman`} ${l[0].nombre.split(' ')[0]}: ${botJoinY(l.map(j => `<b>${j.nombre}</b>${j.partidos ? '' : ' (no llegó a debutar)'}`))}. ${l.map(botPlayerChip).join('')}`;
+    }
+    if (/apellido mas (comun|repetido)|apellidos? (que mas se repite|repetidos?)/.test(q)) {
+      const c = {}; botPlayers.forEach(j => { const a = j.nombre.split(' ').slice(1).join(' '); if (a) (c[a] = c[a] || []).push(j); });
+      const rep = Object.entries(c).filter(([, l]) => l.length > 1).sort((a, b) => b[1].length - a[1].length);
+      if (!rep.length) return `No hay dos españoles con el mismo apellido en la NBA.`;
+      return `Los apellidos que se repiten son ${botJoinY(rep.map(([a, l]) => `<b>${a}</b> (${botJoinY(l.map(j => j.nombre.split(" ")[0]))})`))}.`;
+    }
+  }
+
   // N16b) ENTRE VARIOS JUGADORES: más alto / pesado / mayor ("¿quién es más alto, Pau o Calderón?")
   if (players.length >= 2 && /mas (alto|bajo|pesado|ligero|mayor|joven|viejo|veterano)|mide mas|pesa mas|mayor (altura|estatura)|(quien|cual) es (el )?mayor/.test(q) && !/debut|draft|salario|cobr|gan/.test(q)) {
     const edad = /mayor|joven|viejo|veterano/.test(q) && !/altura|estatura/.test(q);
