@@ -51,7 +51,7 @@ Sitio **100% estático, vanilla JS** (sin framework ni build). Toda la lógica v
 - **Export a imagen (canvas, sin librerías):** `qntBlob()` (canvas→PNG) + builders `cmpBuildImage`, `grBuildImage`, `qntBuildImage`, `retoBuildImage`, `pjBuildImage`. Plantilla PNG oscura con franjas de bandera. Reutilizar este motor para cualquier imagen nueva.
 - Analítica: `track(evento, params)` (falla en silencio si no hay gtag).
 
-**Caché:** cache-busting `?v=N` en `app.js` y `style.css` en TODAS las páginas. **Al cambiar `app.js`/`style.css` hay que subir N** (hoy **v=230**) con `sed -i 's/?v=230/?v=231/g' *.html`. [verificado]
+**Caché:** cache-busting `?v=N` en `app.js` y `style.css` en TODAS las páginas. **Al cambiar `app.js`/`style.css` hay que subir N** (hoy **v=231**) con `sed -i 's/?v=231/?v=232/g' *.html`. [verificado]
 
 **Despliegue** [verificado/decisión]: sin `vercel.json` ni workflows → sitio estático. **Push a `main` → Vercel despliega automáticamente** en el dominio. El bot de Apps Script también commitea a `main`. No publicar sin autorización (ver §4).
 
@@ -112,7 +112,7 @@ Todas verificadas por sus `init…Page()` en `app.js` y su `.html`:
 ## 7. Estado actual y próximos pasos
 **Hechos verificados (repo):**
 - Menú (`NAV_LINKS`) enlaza todas las secciones, PEPU incluido (encendido dic-2026, con widget flotante). `parejas.html` y `cara-a-cara.html` están en el menú y en la portada.
-- `data.json`: **30 jugadores** (Eli Ndiaye incluido). Caché en **v=230**.
+- `data.json`: **30 jugadores** (Eli Ndiaye incluido). Caché en **v=231**.
 - Gráficos (líneas/dispersión/barras), comparador, salarios (con "por equipo"), parejas, cara a cara y PEPU: funcionando.
 
 **Hecho este ciclo (desplegado):**
@@ -128,6 +128,7 @@ Todas verificadas por sus `init…Page()` en `app.js` y su `.html`:
 - PEPU, 9ª tanda: récords en el debut («¿quién debutó con más puntos?»), novatos de la temporada en curso, jugadores de un solo equipo, qué es la Summer League, total de triples-dobles de todos, «cuándo cumple años», «anotó» y «roba» como estadística, «mejor tirador» = 3P%. 800 preguntas de prueba.
 - PEPU, 10ª tanda: tiros libres y de campo anotados (no el %), «peor tirador», «cuánto duró», primer campeón español, familias (Gasol, Hernangómez), lista de todos los españoles, «año de debut» = fecha, mejor español de la temporada y «qué tal va X», «mejor porcentaje» = FG%, comparar 2 jugadores en una temporada, sumas de todos los españoles, playoffs por temporada y cuántos los han jugado, partidos ganados (sin dato), equipo con más españoles. 900 preguntas de prueba.
 - PEPU, 11ª tanda: rival en la final de cada anillo (`BOT_FINAL_RIVAL`), quién ganó el anillo un año, primer/último anillo de un jugador, españoles elegidos en el draft de un año, pareja con más partidos juntos (`data/parejas.json`), máximos «en playoffs» (aviso: solo de temporada regular), «hoy en la historia» = efemérides, «el mayor de los españoles en activo». 1000 preguntas de prueba.
+- PEPU, 12ª tanda: líderes de la temporada, cuánto le falta a X para una cifra (a su ritmo), a quién superará X, superaciones recientes (`data.superaciones`), quién promedia más de N / doble dígito, mejor partido de una temporada y resultados de anoche (sin dato, se explica), Salón de la Fama y camisetas retiradas (sin dato), medallas y mundiales (fuera de la NBA), «20-10» (sin dato), «tiempo en pista» = minutos, «el cumple de X». 1100 preguntas de prueba.
 - PEPU en duelos: **% de victorias** del líder + **ganador de cada serie de playoffs** (`botDueloMsg`).
 - **Eli Ndiaye** completo en toda la web + action card (ver §4).
 - Cara a cara / Parejas públicas; matriz con columna **% V**.
