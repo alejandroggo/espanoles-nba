@@ -5588,6 +5588,8 @@ function botFindTeam(q) {
 const BOT_TEAM_ALIAS = [['oklahoma', 'OKC'], ['golden state', 'GSW'], ['san antonio', 'SAS'], ['new orleans', 'NOP'], ['nueva orleans', 'NOP'], ['nueva york', 'NYK'], ['new york', 'NYK'], ['utah', 'UTA'], ['minnesota', 'MIN'], ['portland', 'POR'], ['memphis', 'MEM'], ['toronto', 'TOR'], ['milwaukee', 'MIL'], ['cleveland', 'CLE'], ['houston', 'HOU'], ['denver', 'DEN'], ['phoenix', 'PHX'], ['orlando', 'ORL'], ['chicago', 'CHI'], ['atlanta', 'ATL'], ['brooklyn', 'BKN'], ['indiana', 'IND'], ['detroit', 'DET'], ['sacramento', 'SAC'], ['charlotte', 'CHA'], ['washington', 'WAS'], ['filadelfia', 'PHI'], ['philadelphia', 'PHI'], ['miami', 'MIA'], ['boston', 'BOS'], ['dallas', 'DAL']];
 
 const BOT_FINAL_RIVAL = { 2009: 'Orlando Magic', 2010: 'Boston Celtics', 2019: 'Golden State Warriors' };
+// Finales perdidas por españoles (las ganadas salen de TL_ANILLOS).
+const BOT_FINAL_PERDIDA = [{ j: 'Pau Gasol', y: 2008, team: 'LAL', rival: 'Boston Celtics' }, { j: 'Serge Ibaka', y: 2012, team: 'OKC', rival: 'Miami Heat' }];
 function botRings(j) { return TL_ANILLOS[drNorm(j.nombre)] || {}; }
 function botTeamsOf(j) {
   const seen = [];
@@ -5940,7 +5942,7 @@ function botAnswer(raw) {
   }
 
   // N21) "¿JUGÓ X EN LA NBA?"
-  if (players.length === 1 && /^[^a-z0-9]*(jugo|ha jugado|llego a jugar|llego a la nba|estuvo en la nba|debuto)\b/.test(q) && !stat && !team && !/summer|liga de verano|playoff|copa|all.?star|draft/.test(q)) {
+  if (players.length === 1 && /^[^a-z0-9]*(jugo|ha jugado|llego a jugar|llego a la nba|estuvo en la nba|debuto)\b/.test(q) && !stat && !team && !/summer|liga de verano|playoff|copa|all.?star|draft|\bfinal/.test(q)) {
     const j = players[0];
     if (!j.partidos) return `No. <b>${j.nombre}</b> no llegó a debutar en la NBA${j.draft_anio ? `, aunque fue elegido en el draft de ${j.draft_anio}` : ''}. ${botPlayerChip(j)}`;
     const yrs = (j.temporadas_data || []).map(t => t.year).filter(Boolean);
@@ -6987,12 +6989,39 @@ function botAnswer(raw) {
     return `Ningún español ha sido MVP de las Finales. En las Finales que ganaron españoles, el MVP fue Kobe Bryant (2009 y 2010, con Pau Gasol) y Kawhi Leonard (2019, con Marc Gasol y Serge Ibaka).`;
   }
 
-  // N14) FINALES DE LA NBA (no hay rondas de playoffs en la base → se dice y se dan los títulos)
-  if (/\bfinal(es)? (de la )?nba|\bfinales\b|jugado (la|una|las) finales?|(jugado|jugo|disputado|llegado a) (una |la |las )?finale?s?\b/.test(q) && !/copa|cup/.test(q)) {
-    const champs = botPlayers.map(j => ({ j, r: botRings(j) })).filter(x => Object.keys(x.r).length);
-    const lista = botJoinY(champs.map(x => `<b>${x.j.nombre}</b> (${Object.entries(x.r).map(([y, t]) => `${y}, ${teamInfo(t).name}`).join('; ')})`));
-    return `No tengo las rondas de playoffs, así que no puedo contar las Finales jugadas. Sí sé quién las ganó: ${lista}. ${champs.map(x => botPlayerChip(x.j)).join('')}`;
+  // N14) FINALES DE LA NBA: ganadas (TL_ANILLOS) + perdidas (BOT_FINAL_PERDIDA)
+  if (/\bfinal(es)? (de la )?nba|\bfinales\b|jugado (la|una|las) finales?|(jugado|jugo|disputado|llegado a|perdio|perdieron|perdido) (una |la |las )?finale?s?\b|\b(alguna|una) final\b|\bla final de (19|20)\d\d|^final de (19|20)\d\d/.test(q) && !/copa|cup/.test(q)) {
+    const fin = [];
+    botPlayers.forEach(j => Object.entries(botRings(j)).forEach(([y, t]) => fin.push({ j, y: +y, t, gana: true, rival: BOT_FINAL_RIVAL[y] })));
+    BOT_FINAL_PERDIDA.forEach(f => { const j = botPlayers.find(x => drNorm(x.nombre) === drNorm(f.j)); if (j) fin.push({ j, y: f.y, t: f.team, gana: false, rival: f.rival }); });
+    fin.sort((a, b) => a.y - b.y);
+    const fTxt = f => `${f.y} con ${teamInfo(f.t).name} ante ${f.rival || '?'} (${f.gana ? 'campeón' : 'perdió'})`;
+    if (/conferencia/.test(q)) return `No tengo las rondas de playoffs, así que no sé quién ha jugado finales de conferencia. Sí sé quién llegó a la final de la NBA: ${botJoinY([...new Set(fin.map(f => f.j))].map(j => `<b>${j.nombre}</b> (${fin.filter(f => f.j === j).map(f => f.y).join(', ')})`))}. ${[...new Set(fin.map(f => f.j))].map(botPlayerChip).join('')}`;
+    const fy = (q.match(/\b(19[89]\d|20[0-2]\d)\b/) || [])[1];
+    if (fy && !players.length) {
+      const l = fin.filter(f => f.y === +fy);
+      if (!l.length) return `Ningún español jugó la final de la NBA de ${fy}.`;
+      return `En la final de ${fy}, ${botJoinY(l.map(f => `<b>${f.j.nombre}</b> (${teamInfo(f.t).name}) ${f.gana ? 'ganó el anillo' : 'perdió'} ante ${f.rival}`))}. ${l.map(f => botPlayerChip(f.j)).join('')}`;
+    }
+    if (players.length) {
+      const j = players[0], mine = fin.filter(f => f.j === j);
+      if (!mine.length) return `<b>${j.nombre}</b> no ha jugado ninguna final de la NBA. ${botPlayerChip(j)}`;
+      return `<b>${j.nombre}</b> ha jugado <b>${mine.length}</b> ${mine.length === 1 ? 'final' : 'finales'} de la NBA: ${botJoinY(mine.map(fTxt))}. ${botPlayerChip(j)}`;
+    }
+    if (/perdi/.test(q)) { const l = fin.filter(f => !f.gana); return `${l.length} españoles han perdido una final de la NBA: ${botJoinY(l.map(f => `<b>${f.j.nombre}</b> (${f.y}, ${teamInfo(f.t).name} ante ${f.rival})`))}. ${l.map(f => botPlayerChip(f.j)).join('')}`; }
+    const by = new Map(); fin.forEach(f => by.set(f.j, (by.get(f.j) || []).concat(f)));
+    const rows = [...by.entries()].sort((a, b) => b[1].length - a[1].length);
+    return `${rows.length} españoles han jugado una final de la NBA. El que más, <b>${rows[0][0].nombre}</b>, con ${rows[0][1].length}. Todas: ${botJoinY(rows.map(([j, l]) => `<b>${j.nombre}</b> (${l.map(f => `${f.y}${f.gana ? ' campeón' : ', perdió'}`).join('; ')})`))}. ${rows.map(([j]) => botPlayerChip(j)).join('')}`;
   }
+
+  // N99) PRIMEROS PLAYOFFS DE UN JUGADOR
+  if (players.length === 1 && /(primer|primeros|debut|debuto|estreno).{0,25}playoffs?|playoffs?.{0,15}(debut|debuto|por primera vez)/.test(q)) {
+    const j = players[0], po = (j.playoffs_temporadas || []).slice().sort((a, b) => a.year - b.year);
+    if (!po.length) return `<b>${j.nombre}</b> no ha jugado los playoffs de la NBA. ${botPlayerChip(j)}`;
+    const f = po[0];
+    return `<b>${j.nombre}</b> jugó sus primeros playoffs en <b>${drSeason(f.year)}</b> con ${teamInfo(f.team).name}: ${f.g} ${f.g === 1 ? 'partido' : 'partidos'} con ${fmtDec1(f.pts_g)} puntos de media. No tengo la fecha exacta del primer partido. ${botPlayerChip(j)}`;
+  }
+
 
   // N15) CONFERENCIA ("¿qué españoles juegan en el Oeste?")
   if (/\boeste\b|\beste\b(?! (ano|curso|mes|verano|invierno|lunes|martes|miercoles|jueves|viernes|sabado|domingo|fin))|conferencia (este|oeste)|conferencia (del )?(este|oeste)|western|eastern/.test(q) && !players.length && !stat) {
