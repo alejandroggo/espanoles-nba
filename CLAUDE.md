@@ -117,6 +117,7 @@ Todas verificadas por sus `init…Page()` en `app.js` y su `.html`:
 
 **Hecho este ciclo (desplegado):**
 - Gráficos de **barras** (ver §5).
+- **PEPU encendido** (15-dic): menú, tarjeta 22, widget flotante + 10 respuestas nuevas/corregidas (temporada actual, pionero/último debut, edad de debut, draft sin jugador, máximos de un jugador, partidos de playoffs, parejas por equipo, «cuánto cobra» sin salario por temporada, decimales con coma en duelos).
 - PEPU en duelos: **% de victorias** del líder + **ganador de cada serie de playoffs** (`botDueloMsg`).
 - **Eli Ndiaye** completo en toda la web + action card (ver §4).
 - Cara a cara / Parejas públicas; matriz con columna **% V**.
