@@ -51,7 +51,7 @@ Sitio **100% estático, vanilla JS** (sin framework ni build). Toda la lógica v
 - **Export a imagen (canvas, sin librerías):** `qntBlob()` (canvas→PNG) + builders `cmpBuildImage`, `grBuildImage`, `qntBuildImage`, `retoBuildImage`, `pjBuildImage`. Plantilla PNG oscura con franjas de bandera. Reutilizar este motor para cualquier imagen nueva.
 - Analítica: `track(evento, params)` (falla en silencio si no hay gtag).
 
-**Caché:** cache-busting `?v=N` en `app.js` y `style.css` en TODAS las páginas. **Al cambiar `app.js`/`style.css` hay que subir N** (hoy **v=224**) con `sed -i 's/?v=224/?v=225/g' *.html`. [verificado]
+**Caché:** cache-busting `?v=N` en `app.js` y `style.css` en TODAS las páginas. **Al cambiar `app.js`/`style.css` hay que subir N** (hoy **v=225**) con `sed -i 's/?v=225/?v=226/g' *.html`. [verificado]
 
 **Despliegue** [verificado/decisión]: sin `vercel.json` ni workflows → sitio estático. **Push a `main` → Vercel despliega automáticamente** en el dominio. El bot de Apps Script también commitea a `main`. No publicar sin autorización (ver §4).
 
@@ -112,7 +112,7 @@ Todas verificadas por sus `init…Page()` en `app.js` y su `.html`:
 ## 7. Estado actual y próximos pasos
 **Hechos verificados (repo):**
 - Menú (`NAV_LINKS`) enlaza todas las secciones, PEPU incluido (encendido dic-2026, con widget flotante). `parejas.html` y `cara-a-cara.html` están en el menú y en la portada.
-- `data.json`: **30 jugadores** (Eli Ndiaye incluido). Caché en **v=224**.
+- `data.json`: **30 jugadores** (Eli Ndiaye incluido). Caché en **v=225**.
 - Gráficos (líneas/dispersión/barras), comparador, salarios (con "por equipo"), parejas, cara a cara y PEPU: funcionando.
 
 **Hecho este ciclo (desplegado):**
@@ -121,7 +121,8 @@ Todas verificadas por sus `init…Page()` en `app.js` y su `.html`:
 - PEPU, 2ª tanda: tiros libres, recuento de campeones, mejor temporada de un jugador, comparación centrada en una estadística (totales por defecto), empates en rankings/récords/traspasos/puestos, rival del debut con nombre, «único» en premios y «traspasado N veces».
 - PEPU, 3ª tanda: pérdidas y faltas, récord en una sola temporada, «temporada pasada», equipo actual, altura/peso/origen (BIO), más equipos, marcas al alcance (`rwBuild`), «mejor jugador de la historia», primer drafteado y no drafteados, peor pagado, salario por franquicia (`data/salarios.json`), MVP (votos) y concursos, dorsal actual/por equipo, último movimiento, efemérides por fecha, Summer League por año, no debutados, «con quién jugó». 200 preguntas de prueba (jsdom).
 - PEPU, 4ª tanda: saludo/ayuda, respuestas honestas a lo que no hay (lesiones, calendario, último partido, después de la NBA, rondas de playoffs), conferencias Este/Oeste, más alto/bajo/pesado, debuts por año natural, comparar 3+ jugadores, «¿sigue jugando?», draft sin jugador (nº 1, primera/segunda ronda, por franquicia), anillos por equipo, lo pagado por franquicia, fechas de traspasos, primer/cuántos en premios, suma «entre los dos», veterano/joven en activo. 300 preguntas de prueba.
-- PEPU, 5ª tanda (en rama, sin publicar): «más alto/pesado/mayor» entre 2-3 jugadores, «gracias», sin dato (rebotes ofensivos, dobles-dobles, entrenador, máximos de playoffs), «¿jugó X en la NBA?», cuándo llegó X a un equipo, dinero de todos, salario de la próxima temporada, último anillo, primer español en playoffs, segundo/tercer español, cumpleaños por mes, lista de no debutados, cuánto le falta a X para superar a Y, españoles por década, «mejor» en porcentajes, «Sí/No» en «¿algún…?». 400 preguntas de prueba.
+- PEPU, 5ª tanda: «más alto/pesado/mayor» entre 2-3 jugadores, «gracias», sin dato (rebotes ofensivos, dobles-dobles, entrenador, máximos de playoffs), «¿jugó X en la NBA?», cuándo llegó X a un equipo, dinero de todos, salario de la próxima temporada, último anillo, primer español en playoffs, segundo/tercer español, cumpleaños por mes, lista de no debutados, cuánto le falta a X para superar a Y, españoles por década, «mejor» en porcentajes, «Sí/No» en «¿algún…?». 400 preguntas de prueba.
+- PEPU, 6ª tanda: preguntas en inglés (traducción de palabras clave), Copa NBA (campeones desde `premios` tipo `Copa NBA`), fuera de la NBA (selección/ACB/Euroliga), qué es PEPU, dato curioso al azar, «cuántos años jugó» = temporadas, retirados vs en activo, cumpleaños de hoy/próximo, salario anual (no hay: se explica), pareja con más victorias (`data/parejas.json`), jugador con un equipo sin estadística, españoles de un equipo en una temporada, «quién tira mejor de tres» = 3P%, sin estadísticas avanzadas (PER/+-), premios agrupados por tipo. 500 preguntas de prueba.
 - PEPU en duelos: **% de victorias** del líder + **ganador de cada serie de playoffs** (`botDueloMsg`).
 - **Eli Ndiaye** completo en toda la web + action card (ver §4).
 - Cara a cara / Parejas públicas; matriz con columna **% V**.
