@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-15T09:47:48.698Z",
+  "actualizado": "2026-12-15T16:27:17.782Z",
   "superaciones": [
     {
       "fecha": "2026-11-24",
@@ -3923,22 +3923,10 @@
           "notas": "Oeste"
         },
         {
-          "tipo": "All Star – Concursos",
-          "year": 2010,
-          "team": "LAL",
-          "notas": "Shooting Challenge (2)"
-        },
-        {
           "tipo": "All Star",
           "year": 2011,
           "team": "LAL",
           "notas": "Oeste"
-        },
-        {
-          "tipo": "All Star – Concursos",
-          "year": 2011,
-          "team": "LAL",
-          "notas": "Shooting Challenge (3)"
         },
         {
           "tipo": "All Star",
@@ -3951,6 +3939,18 @@
           "year": 2016,
           "team": "CHI",
           "notas": "Este"
+        },
+        {
+          "tipo": "All Star – Concursos",
+          "year": 2010,
+          "team": "LAL",
+          "notas": "Shooting Challenge (2)"
+        },
+        {
+          "tipo": "All Star – Concursos",
+          "year": 2011,
+          "team": "LAL",
+          "notas": "Shooting Challenge (3)"
         },
         {
           "tipo": "Player of the Month",
@@ -5776,6 +5776,24 @@
       ],
       "premios": [
         {
+          "tipo": "All Defense",
+          "year": 2012,
+          "team": "OKC",
+          "notas": "1st Team"
+        },
+        {
+          "tipo": "All Defense",
+          "year": 2013,
+          "team": "OKC",
+          "notas": "1st Team"
+        },
+        {
+          "tipo": "All Defense",
+          "year": 2014,
+          "team": "OKC",
+          "notas": "1st Team"
+        },
+        {
           "tipo": "All Star – Concursos",
           "year": 2011,
           "team": "OKC",
@@ -7121,7 +7139,7 @@
         "fga": 16,
         "tres_m": 6,
         "tres_a": 10,
-        "ftm": 9,
+        "ftm": 10,
         "fta": 10,
         "tov": 5,
         "pf": 6
@@ -8128,7 +8146,7 @@
       "draft_fecha": "25 jun 2015",
       "draft_notas": "Traspasado a New York la noche del draft",
       "primer_partido": {
-        "fecha": "26 oct 2016",
+        "fecha": "25 oct 2016",
         "edad": 22.151,
         "equipo": "NYK",
         "rival": "CLE",
@@ -9386,8 +9404,8 @@
       "game_highs": {
         "min": 37,
         "pts": 24,
-        "rbd": 12,
-        "ast": 8,
+        "rbd": 8,
+        "ast": 12,
         "stl": 8,
         "blk": 1,
         "fgm": 11,
@@ -10177,7 +10195,7 @@
         "ftm": 7,
         "fta": 8,
         "tov": 4,
-        "pf": 5
+        "pf": 6
       },
       "ganancias": 7424488,
       "ganancias_ganado": 7424488,
