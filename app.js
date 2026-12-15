@@ -5511,7 +5511,7 @@ const BOT_STATS = [
   { re: /\brobo|\broba|\bstl\b|steal/, total: 'stl_total', pg: 'stl_g', label: 'robos', kind: 'num' },
   { re: /tapon|bloqueo|\bblk\b/, total: 'blk_total', pg: 'blk_g', label: 'tapones', kind: 'num' },
   { re: /perdida|\btov\b|turnover|perdi(o|do|eron) (mas )?balon|balones perdidos|pierden? (mas )?balon/, total: 'tov_total', pg: 'tov_g', label: 'pérdidas', kind: 'num' },
-  { re: /\bfaltas\b|falta personal|\bpf\b/, total: 'pf_total', pg: 'pf_g', label: 'faltas personales', kind: 'num' },
+  { re: /\bfaltas\b|falta personal|\bpf\b|faltos[oa]|hace mas faltas|comete mas faltas/, total: 'pf_total', pg: 'pf_g', label: 'faltas personales', kind: 'num' },
   { re: /tiro libre|libres|\bft%/, total: 'ft_pct', pg: 'ft_pct', label: 'FT% (tiros libres)', kind: 'pct' },
   { re: /porcentaje de (tiro|campo)|tiro de campo|\bfg%|efectividad/, total: 'fg_pct', pg: 'fg_pct', label: 'FG% (tiro de campo)', kind: 'pct' },
   { re: /porcentaje de triple|porcentaje (en|de) (tres|triples)|acierto (en|de) (tres|triples)|triple%|\b3p%|(tira|tiran|tirador|tiradores) mejor de (tres|triples)|mejor(es)? (tirador|tiradores|tira) de (tres|triples)|(mejor|peor)(es)? tirador(es)?(?! de (libres|tiros libres|campo|media))|tiran? mejor (de|los) (tres|triples)/, total: 'tres_pct', pg: 'tres_pct', label: '3P% (triples)', kind: 'pct' },
@@ -6008,6 +6008,10 @@ function botAnswer(raw) {
   if (/copa nba|nba cup|copa de la nba|torneo de (mitad de )?temporada|in.?season/.test(q) && !/summer/.test(q)) {
     const wins = botPlayers.map(j => ({ j, w: botAwards(j, 'Copa NBA') })).filter(x => x.w.length);
     const wTxt = x => `<b>${x.j.nombre}</b> (${botJoinY(x.w.map(a => `${drSeason(a.year)}${a.team ? `, ${teamInfo(a.team).name}` : ''}`))})`;
+    if (/\bque es\b|en que consiste|como funciona|que significa/.test(q) && !players.length) {
+      const w = wins.length ? ` ${wins.length === 1 ? 'El único español que la ha ganado es' : 'La han ganado'} ${botJoinY(wins.map(x => `<b>${x.j.nombre}</b>`))}.` : '';
+      return `La Copa NBA es el torneo que la NBA juega dentro de la temporada desde 2023-24, en noviembre y diciembre. Los partidos de grupos, cuartos y semifinales cuentan como temporada regular; la final no.${w} ${wins.map(x => botPlayerChip(x.j)).join('')}`;
+    }
     const resumen = wins.length ? `${wins.length === 1 ? 'El único español que ha ganado la Copa NBA es' : 'Han ganado la Copa NBA'} ${botJoinY(wins.map(wTxt))}.` : 'Ningún español ha ganado todavía la Copa NBA.';
     if (players.length) {
       return players.map(j => {
@@ -6271,7 +6275,7 @@ function botAnswer(raw) {
   // N50) UMBRALES: "¿cuántos españoles tienen más de 5000 puntos?", "¿quién ha anotado más de 30 en un partido?"
   {
     const tm = q.match(/\b(mas de|al menos|por encima de) (\d{1,3}(?:\.\d{3})+|\d+)\b/);
-    if (tm && stat && stat.kind !== 'pct' && !players.length && year == null && /quien|quienes|cuantos|cuales|que espanoles|algun|hay/.test(q)) {
+    if (tm && stat && stat.kind !== 'pct' && !players.length && year == null && !(perGame || /promedi/.test(q)) && /quien|quienes|cuantos|cuales|que espanoles|algun|hay/.test(q)) {
       const n = parseInt(tm[2].replace(/\./g, ''), 10), strict = tm[1] === 'mas de', art = /^(asistencias|perdidas|pérdidas|faltas|temporadas)/.test(stat.label) ? 'las' : 'los';
       const ok = v => v != null && (strict ? v > n : v >= n);
       const lbl = stat.label;
@@ -6650,6 +6654,24 @@ function botAnswer(raw) {
     }
   }
 
+  // N85) JUGADORES QUE NO DEBUTARON: cualquier estadística → se dice
+  if (players.length === 1 && stat && !players[0].partidos && !(players[0].temporadas_data || []).length) {
+    const j = players[0];
+    return `<b>${j.nombre}</b> no llegó a debutar en la NBA, así que no tiene ${stat.label}. ${botPlayerChip(j)}`;
+  }
+
+  // N86) CUÁNTOS ESPAÑOLES TIENEN PREMIOS
+  if (!players.length && /(cuantos|que|quienes|cuales) espanoles (han ganado|tienen|ganaron|con) (algun )?(premios?|galardon|reconocimiento)|espanoles (premiados|con premios)/.test(q)) {
+    const rows = botPlayers.map(j => ({ j, n: (j.premios || []).filter(p => !/votos/i.test(p.tipo || '')).length })).filter(x => x.n).sort((a, b) => b.n - a.n);
+    return `<b>${rows.length}</b> españoles tienen algún premio o reconocimiento individual en la NBA (All-Star, All-NBA, All-Rookie, concursos…). El que más acumula es <b>${rows[0].j.nombre}</b> (${rows[0].n}); le siguen ${botJoinY(rows.slice(1, 3).map(x => `${x.j.nombre} (${x.n})`))}. ${botPlayerChip(rows[0].j)} <div class="bot-sub"><a href="premios.html">Ver premios →</a></div>`;
+  }
+
+  // N87) JUGADOR DE LA SEMANA (no está en la base)
+  if (/jugador(es)? de la semana|player of the week/.test(q)) {
+    const m = botPlayers.filter(j => (j.premios || []).some(p => p.tipo === 'Player of the Month'));
+    return `No tengo registrados los Jugadores de la Semana.${m.length ? ` Sí los del Mes: ${botJoinY(m.map(j => `<b>${j.nombre}</b>`))}.` : ''} <div class="bot-sub"><a href="premios.html">Ver premios →</a></div>`;
+  }
+
   // N16b) ENTRE VARIOS JUGADORES: más alto / pesado / mayor ("¿quién es más alto, Pau o Calderón?")
   if (players.length >= 2 && /mas (alto|bajo|pesado|ligero|mayor|joven|viejo|veterano)|mide mas|pesa mas|mayor (altura|estatura)|(quien|cual) es (el )?mayor/.test(q) && !/debut|draft|salario|cobr|gan/.test(q)) {
     const edad = /mayor|joven|viejo|veterano/.test(q) && !/altura|estatura/.test(q);
@@ -6831,6 +6853,10 @@ function botAnswer(raw) {
       if (!pn.length) return `No tengo datos de lo que hizo <b>${j.nombre}</b> después de la NBA. ${botPlayerChip(j)}`;
       return `Después de la NBA, <b>${j.nombre}</b>: ${pn.map(x => typeof x === 'string' ? x : [x.equipo || x.club, x.liga, x.años || x.anios || x.years].filter(Boolean).join(', ')).join('; ')}. ${botPlayerChip(j)}`;
     }).join('<hr class="bot-hr">');
+  }
+
+  if (!players.length && /despues de (la nba|dejar la nba|salir de la nba)|tras (la nba|dejar la nba)|volvieron a (europa|espana|la acb)|regresaron a (europa|espana)/.test(q)) {
+    return `No tengo la trayectoria de cada uno después de la NBA. Pregúntame por un jugador concreto y te digo su último equipo NBA y cuándo lo dejó.`;
   }
 
   // N14a) MVP DE LAS FINALES
@@ -7143,6 +7169,7 @@ function botAnswer(raw) {
     const salPend = /pendiente|por cobrar|le queda|falta por cobrar|firmad|por ganar|\bfuturo\b/.test(q);
     const salCob = /cobrad|ha cobrado|\bcobro\b|realmente (ha )?gan|de verdad/.test(q);
     // "¿Cuánto cobra Aldama?" (presente): no hay salario por temporada en la base → carrera + firmado pendiente
+    if (year != null && year !== curYear && !salPend) return `No tengo el salario de cada temporada por separado, solo lo ganado en toda la carrera${players.length ? `: ${botJoinY(players.map(j => `<b>${j.nombre}</b> ${j.ganancias ? fmtDinero(j.ganancias) : 'sin dato'}`))}` : `. El que más ha ganado es <b>${ranked[0].nombre}</b> (${fmtDinero(ranked[0].ganancias)})`}. <div class="bot-sub"><a href="salarios.html">Ver salarios →</a></div>`;
     const salNow = /\bcobra\b|\bgana\b|\bcobran\b|\bganan\b|sueldo actual|salario actual|salario de (esta|la) temporada|este ano|esta temporada/.test(q) && !salPend && !salCob;
     if (salNow && players.length) {
       return players.map(j => {
@@ -7612,7 +7639,7 @@ function botAnswer(raw) {
     const teamQ = /equipo|franquicia|jugaba|milita|donde jug|donde jueg|donde esta|en que equipo/.test(q);
 
     // Recuento de españoles esa temporada (o su seguimiento: "¿y un año después?")
-    if (!players.length && !stat && !team && (/cuantos|numero de|que espanoles|quienes|quien juega|juegan|en activo|actuales/.test(q) || (isFollow && botCtx && botCtx.count))) {
+    if (!players.length && !stat && !team && (/cuantos|numero de|que espanoles|quienes|quien juega|quien jugo|juegan|jugaron|en activo|actuales|^espanoles (en|de)\b/.test(q) || (isFollow && botCtx && botCtx.count))) {
       botPending.count = true;
       const list = botPlayers.filter(j => botSeasonMain(j, year));
       if (!list.length) return `No me consta ningún español en la NBA en la temporada <b>${drSeason(year)}</b>.`;
