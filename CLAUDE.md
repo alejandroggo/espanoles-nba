@@ -51,7 +51,7 @@ Sitio **100% estático, vanilla JS** (sin framework ni build). Toda la lógica v
 - **Export a imagen (canvas, sin librerías):** `qntBlob()` (canvas→PNG) + builders `cmpBuildImage`, `grBuildImage`, `qntBuildImage`, `retoBuildImage`, `pjBuildImage`. Plantilla PNG oscura con franjas de bandera. Reutilizar este motor para cualquier imagen nueva.
 - Analítica: `track(evento, params)` (falla en silencio si no hay gtag).
 
-**Caché:** cache-busting `?v=N` en `app.js` y `style.css` en TODAS las páginas. **Al cambiar `app.js`/`style.css` hay que subir N** (hoy **v=215**) con `sed -i 's/?v=215/?v=216/g' *.html`. [verificado]
+**Caché:** cache-busting `?v=N` en `app.js` y `style.css` en TODAS las páginas. **Al cambiar `app.js`/`style.css` hay que subir N** (hoy **v=218**) con `sed -i 's/?v=218/?v=219/g' *.html`. [verificado]
 
 **Despliegue** [verificado/decisión]: sin `vercel.json` ni workflows → sitio estático. **Push a `main` → Vercel despliega automáticamente** en el dominio. El bot de Apps Script también commitea a `main`. No publicar sin autorización (ver §4).
 
@@ -112,7 +112,7 @@ Todas verificadas por sus `init…Page()` en `app.js` y su `.html`:
 ## 7. Estado actual y próximos pasos
 **Hechos verificados (repo):**
 - Menú (`NAV_LINKS`) enlaza todas las secciones **excepto** PEPU/`preguntas.html` (comentado, sigue oculto). `parejas.html` y `cara-a-cara.html` están en el menú y en la portada.
-- `data.json`: **30 jugadores** (Eli Ndiaye incluido). Caché en **v=215**.
+- `data.json`: **30 jugadores** (Eli Ndiaye incluido). Caché en **v=218**.
 - Gráficos (líneas/dispersión/barras), comparador, salarios (con "por equipo"), parejas, cara a cara y PEPU: funcionando.
 
 **Hecho este ciclo (desplegado):**

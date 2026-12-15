@@ -566,10 +566,10 @@ function rwBuild(data) {
       J.forEach(x => {
         if (x === j) return;
         if (jRookie && rwIsFormingRookie(x, endYear)) return;   // no competir entre novatos aún
-        const v = x[s.tot] || 0; if (v > mine && v < rval) { rval = v; rival = x; }
+        const v = x[s.tot] || 0; if (v >= mine && v < rval) { rval = v; rival = x; }   // un empate también cuenta: aún no lo ha superado
       });
       if (rival) {
-        const gap = rval - mine, g = games(gap);
+        const gap = rval - mine + 1, g = games(gap);   // superar = pasar del total del rival (igualar no basta)
         if (show(gap, g)) {
           const rivalRank = J.filter(x => (x[s.tot] || 0) > rval).length + 1;   // posición que alcanzaría
           out.push({ j, type: 'pass', stat: s.label, gap, games: g, rival: rival.nombre, rivalId: rival.id, rivalRank });
@@ -603,7 +603,7 @@ function rwBuild(data) {
       if (!s.pg) return;
       const rec = seasonRec[s.label]; if (!rec.player) return;
       const mine = Math.round((cur[s.pg] || 0) * cur.g), rate = cur[s.pg] || 0;
-      const gap = rec.val - mine;
+      const gap = rec.val - mine + 1;   // batir = pasar del récord (igualarlo no basta)
       if (gap <= 0 || rate <= 0) return;
       const g = Math.ceil(gap / rate);
       if (g <= MAXGAMES) out.push({ j, type: 'season', stat: s.label, gap, games: g, recPlayer: rec.player, recYear: rec.year, recVal: rec.val });
@@ -638,6 +638,11 @@ function renderHomeWatch(data) {
 }
 
 // ── RECIÉN SUPERADAS (lo que ya ha pasado: lee data.superaciones, que escribe el bot) ──
+const RS_MAX_DAYS = 5;   // «Recién superadas»: solo lo de los últimos 5 días [decisión Alejandro]
+const RS_CAMPO_TOT = { puntos: 'pts_total', rebotes: 'rbd_total', asistencias: 'ast_total', triples: 'tres_total', tapones: 'blk_total', robos: 'stl_total', partidos: 'partidos' };
+function rwIsActive(j, endYear) {
+  return (j.temporadas_data || []).reduce((m, r) => Math.max(m, r.year || 0), 0) >= endYear;
+}
 function rsBuild(data) {
   const sup = data.superaciones || [];
   if (!sup.length) return [];
@@ -650,6 +655,10 @@ function rsBuild(data) {
     if (s.tipo === 'supera' && s.rival) {
       const a = byName[drNorm(s.jugador)], b = byName[drNorm(s.rival)];
       if (rwIsFormingRookie(a, endYear) && rwIsFormingRookie(b, endYear)) return false;
+      // Un empate no es superar. Si el rival ya no juega, su total es fijo: si el valor
+      // no lo pasa, es un empate que el bot apuntó mal. [decisión Alejandro]
+      const tot = RS_CAMPO_TOT[s.campo];
+      if (b && tot && !rwIsActive(b, endYear) && Number(s.valor) <= (Number(b[tot]) || 0)) return false;
     }
     return true;
   }).map(s => {
@@ -663,7 +672,7 @@ function rsBuild(data) {
 function renderHomeRecent(data) {
   const el = document.getElementById('home-recent');
   if (!el) return;
-  const all = rsBuild(data).filter(x => x.days <= 14).slice(0, 6);
+  const all = rsBuild(data).filter(x => x.days <= RS_MAX_DAYS).slice(0, 6);
   if (!all.length) return;
   const items = all.map(({ j, s, rel }) => {
     const img = (j.id || j.foto_url || j.bref_id) ? `<img loading="lazy" ${agFotoSrc(j)} onerror="agImgHide(this)" alt="">` : avatarHtml(j.nombre, 'hw-avatar');
