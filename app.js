@@ -1,6 +1,40 @@
 // ══════════════════════════════════════════════
 // TEMA
 // ══════════════════════════════════════════════
+// Cuadros de estadísticas (.stat-grid): reparte los cuadros en filas equilibradas para que no quede
+// uno o dos sueltos al final (13 → 7+6 en escritorio). Observa también las rejillas que se pintan después.
+function agStatGrids() {
+  if (!('ResizeObserver' in window)) return;
+  const bal = g => {
+    const n = g.children.length; if (!n) return;
+    const cs = getComputedStyle(g);
+    const min = parseFloat(cs.getPropertyValue('--sg-min')) || 84;
+    const gap = parseFloat(cs.columnGap) || 8;
+    const max = Math.max(1, Math.floor((g.clientWidth + gap) / (min + gap)));
+    const cols = Math.ceil(n / Math.ceil(n / max));
+    if (g.style.getPropertyValue('--sg-cols') !== String(cols)) g.style.setProperty('--sg-cols', cols);
+  };
+  const ro = new ResizeObserver(es => es.forEach(e => bal(e.target)));
+  const seen = new WeakSet();
+  const scan = () => document.querySelectorAll('.stat-grid:not(.qnt-grid)').forEach(g => {
+    if (!seen.has(g)) { seen.add(g); ro.observe(g); } else bal(g);
+  });
+  scan();
+  new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
+  // Portada: las tarjetas de la última fila se reparten todo el ancho (22 tarjetas no llenan 4 columnas)
+  const fill = g => {
+    const items = [...g.children];
+    items.forEach(it => { it.style.gridColumn = ''; });
+    const cols = getComputedStyle(g).gridTemplateColumns.split(' ').filter(Boolean).length;
+    const r = items.length % cols;
+    if (cols < 2 || !r) return;
+    let rem = cols;
+    items.slice(-r).forEach((it, k) => { const span = Math.ceil(rem / (r - k)); rem -= span; it.style.gridColumn = `span ${span}`; });
+  };
+  const roFill = new ResizeObserver(es => es.forEach(e => fill(e.target)));
+  document.querySelectorAll('.home-grid').forEach(g => roFill.observe(g));
+}
+
 function initTheme() {
   let stored = 'auto';
   try { stored = localStorage.getItem('ag-theme') || 'auto'; } catch (e) { }
@@ -18,6 +52,7 @@ function initTheme() {
   buildCookieBanner();
   buildCookieLink();
   agTableTopScroll();
+  agStatGrids();
   // Cabeceras ordenables operables por teclado (Enter/Espacio)
   document.addEventListener('keydown', e => {
     const th = e.target;
@@ -455,7 +490,9 @@ async function initHome() {
 
   const J = data.jugadores || [];
   const conNBA = J.filter(j => (j.partidos || 0) > 0).length;
-  const premios = J.reduce((s, j) => s + ((j.premios || []).length), 0);
+  // Igual que la página de Premios: premios con tipo + anillos NBA (TL_ANILLOS)
+  const premios = J.reduce((s, j) => s + (j.premios || []).filter(p => p.tipo).length
+    + Object.keys(TL_ANILLOS[drNorm(j.nombre)] || {}).length, 0);
   const totalSal = J.reduce((s, j) => s + (j.ganancias || 0), 0);
 
   const partes = [`${J.length} jugadores`];
@@ -1950,15 +1987,19 @@ function jerseyClass(count) {
 }
 
 function renderDrKpis() {
-  let usados = 0, sinUsar = 0, top = { n: null, c: 0 };
+  let usados = 0, sinUsar = 0, top = { ns: [], c: 0 };
   for (let n = 0; n <= 99; n++) {
     const c = drCount(n);
     if (c > 0) usados++; else sinUsar++;
-    if (c > top.c) top = { n, c };
+    if (c > top.c) top = { ns: [n], c };
+    else if (c && c === top.c) top.ns.push(n);   // empates: se muestran todos
   }
+  const tie = top.ns.length > 1;
+  const topNum = top.ns.length ? top.ns.map(n => '#' + n).join(' · ') : '—';
+  const topLbl = top.c ? (tie ? `Más llevados · ${top.c} jugadores cada uno` : `Más llevado · ${top.c} jugadores`) : 'Más llevado';
   document.getElementById('dr-kpis').innerHTML = `
     <div class="kpi"><div class="kpi-num">${usados}<span class="kpi-sub">/100</span></div><div class="kpi-label">Dorsales usados</div></div>
-    <div class="kpi"><div class="kpi-num">${top.n != null ? '#' + top.n : '—'}</div><div class="kpi-label">Más llevado${top.c ? ` · ${top.c} jugadores` : ''}</div></div>
+    <div class="kpi"><div class="kpi-num${tie ? ' kpi-num--sm' : ''}">${topNum}</div><div class="kpi-label">${topLbl}</div></div>
     <div class="kpi"><div class="kpi-num">${sinUsar}</div><div class="kpi-label">Sin estrenar</div></div>`;
 }
 
@@ -3919,17 +3960,17 @@ async function initLineaTemporalPage() {
 
   // Jugadores fuera del data.json (Ndiaye, etc.)
   TL_EXTRA.forEach(e => {
+    // Si ya tiene ficha en data.json (Eli), se enlaza a ella
+    const dj = (data.jugadores || []).find(x => drNorm(x.nombre) === drNorm(e.nombre));
     tlPlayers.push({
-      j: { nombre: e.nombre, id: e.id, temporadas: null }, seasons: e.seasons, estado: e.estado || {},
+      j: { nombre: e.nombre, id: e.id || (dj && dj.id) || null, temporadas: null }, seasons: e.seasons, estado: e.estado || {},
       projYears: new Set(), proj: [], first: Math.min(...Object.keys(e.seasons).map(Number)),
       total: e.total, _debut: e.debut,
     });
   });
 
   const allYears = [...new Set(tlPlayers.flatMap(p => Object.keys(p.seasons).map(Number)))].sort((a, b) => a - b);
-  const dataMax = allYears[allYears.length - 1];
-  const years = [...allYears];
-  for (let y = dataMax + 1; y <= dataMax + 1; y++) years.push(y);   // un año de margen
+  const years = [...allYears];   // sin columna vacía de margen tras la última temporada
   tlAxis = [];
   for (let i = 0; i < years.length; i++) {
     if (i > 0 && years[i] - years[i - 1] > 1) tlAxis.push({ brk: [years[i - 1] + 1, years[i] - 1] });
@@ -7354,6 +7395,15 @@ function buildChatWidget() {
     cwSubmit(i.value); i.value='';
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && cwOpen) cwToggle(); });
+  // Para que la burbuja no tape tablas ni texto: se aparta al bajar y vuelve al subir o al llegar al final
+  let lastY = window.scrollY;
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY;
+    const atEnd = y + window.innerHeight >= document.documentElement.scrollHeight - 4;
+    if (Math.abs(y - lastY) < 6 && !atEnd) return;
+    root.classList.toggle('cw-root--away', !cwOpen && y > lastY && y > 120 && !atEnd);
+    lastY = y;
+  }, { passive: true });
 }
 
 async function cwEnsureData() {
@@ -7957,7 +8007,8 @@ async function qntBuildImage() {
   circ(150, 128, 30);
   seg(40, 20, 40, 128); seg(260, 20, 260, 128);
   { const rim = M(150, 29); x.beginPath(); x.arc(rim[0], rim[1], R(148), 42 * Math.PI / 180, 138 * Math.PI / 180, false); x.stroke(); }
-  seg(3, 316, 297, 316); circ(150, 316, 28);
+  seg(3, 316, 297, 316);
+  { const c0 = M(150, 316); x.beginPath(); x.arc(c0[0], c0[1], R(28), Math.PI, 2 * Math.PI); x.stroke(); }   // medio círculo central (no se sale de la pista)
 
   // Fotos locales (mismo origen → sin "taint"). Si no existen, se usan iniciales.
   const imgs = {};

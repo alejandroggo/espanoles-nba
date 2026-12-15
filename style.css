@@ -321,6 +321,7 @@ main { flex: 1; }
   color: var(--dorado);
   white-space: nowrap;
 }
+.kpi-num--sm { font-size: 1.5rem; }   /* varios valores empatados (Dorsales: «Más llevados») */
 .kpi-label {
   font-size: var(--font-xs);
   color: var(--text-muted);
@@ -420,6 +421,11 @@ main { flex: 1; }
 .tmp-adv-link .tmp-adv-caret { font-size: 0.8em; }
 @media (max-width: 560px) {
   .tmp-filtros { grid-template-columns: 1fr; }
+}
+/* Pantallas anchas: los cuatro filtros en una sola fila y el recuento alineado con el borde de la tabla */
+@media (min-width: 900px) {
+  .tmp-filtros { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 1100px; }
+  .tmp-controles-foot { max-width: none; }
 }
 .tmp-filter { display: inline-flex; align-items: center; gap: 2px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 2px 3px 2px 5px; }
 .tmp-filter select, .tmp-filter input { border: 0; background: transparent; font-family: inherit; font-size: var(--font-sm); color: var(--text); padding: 5px 4px; min-height: 30px; outline: none; }
@@ -819,6 +825,13 @@ tr.row-verde td:nth-child(2) { box-shadow: inset 3px 0 var(--success); font-weig
   }
   .ag-footer-meta { text-align: left; }
 }
+/* Pie alineado con la columna central de 1400px en pantallas anchas (antes empezaba pegado al borde) */
+@media (min-width: 769px) {
+  .ag-footer { padding-left: max(var(--space-6), calc((100% - 1400px) / 2 + var(--space-6)));
+               padding-right: max(var(--space-6), calc((100% - 1400px) / 2 + var(--space-6))); }
+  /* En las páginas de tablas a todo el ancho, el pie también va a todo el ancho */
+  body:has(.tabla-wrap, .poeq-wrap, .tl-wrap, .se-wrap, .cc-wrap) .ag-footer { padding-left: var(--space-6); padding-right: var(--space-6); }
+}
 
 /* Cabecera compacta en móvil: cabe logo + Secciones + tema sin scroll horizontal */
 @media (max-width: 600px) {
@@ -1155,6 +1168,11 @@ body.drawer-lock { overflow: hidden; }
 
 .stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: var(--space-2); }
 .stat-grid--money { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+/* Filas equilibradas sin cuadros sueltos: agStatGrids() fija --sg-cols según el ancho y nº de cuadros;
+   la última fila se estira para ocupar todo el ancho (.qnt-grid conserva su rejilla fija de 3) */
+.stat-grid:not(.qnt-grid) { display: flex; flex-wrap: wrap; --sg-min: 84px; --sg-cols: 6; }
+.stat-grid--money:not(.qnt-grid) { --sg-min: 160px; --sg-cols: 3; }
+.stat-grid:not(.qnt-grid) > * { flex: 1 1 calc((100% - (var(--sg-cols) - 1) * var(--space-2)) / var(--sg-cols)); min-width: 0; }
 .stat-grid--money .stat-box-val { font-size: 1.6rem; white-space: nowrap; }
 .stat-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: var(--space-3); text-align: center; }
 .stat-box-val { font-family: var(--display); font-size: 1.5rem; line-height: 1; color: var(--text); }
@@ -1240,6 +1258,7 @@ tr.tmp-cut td { background: rgba(217,119,6,0.12); }
   .jug-wrap { padding: var(--space-4) var(--space-4) var(--space-12); }
   .jug-hero-body { flex-direction: column; align-items: flex-start; gap: var(--space-4); }
   .jug-photo--hero { width: 112px; height: 112px; }
+  .jug-hero-info { align-self: stretch; width: 100%; }   /* la caja de datos ocupa todo el ancho */
   .jug-facts { grid-template-columns: 1fr 1fr; }
   /* si el nº de datos es impar, el último ocupa toda la fila (sin hueco gris) */
   .jug-facts .jug-fact:last-child:nth-child(odd) { grid-column: 1 / -1; }
@@ -1579,6 +1598,14 @@ th.tl-break { color: var(--accent); font-size: 0.55rem; }
 @media (max-width: 768px) {
   .tl-wrap { padding: 0 var(--space-4); }
 }
+/* Móvil: la columna fija se estrecha (sin foto ni Debut) para dejar sitio a las temporadas */
+@media (max-width: 560px) {
+  .tl-name, .tl-name-h, .tl-name-f { width: 138px; min-width: 138px; max-width: 138px; padding: 0 var(--space-2) !important; }
+  .tl-debut, .tl-debut-h { display: none; }
+  .tl-name .tl-facewrap, .tl-name .tl-avatar { display: none; }
+  .tl-namewrap { min-width: 0; }
+  .tl-pname { font-size: 0.78rem; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+}
 
 /* ── COMPARADOR ──────────────────────────────── */
 /* Diseño «cara a cara» (plantilla de Claude Design): ficha por jugador con su color
@@ -1781,6 +1808,10 @@ th.tl-break { color: var(--accent); font-size: 0.55rem; }
 
 /* ── WIDGET DE CHAT FLOTANTE ─────────────────────────────── */
 #cw-root { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); z-index: 300; }
+#cw-root { transition: transform .25s ease, opacity .25s ease; }
+#cw-root.cw-root--away { transform: translateY(calc(100% + 24px)); opacity: 0; pointer-events: none; }
+/* Al final de la página la burbuja no tapa el pie (enlace de cookies) */
+body:has(#cw-root) .ag-footer { padding-bottom: calc(var(--space-8) + 72px); }
 .cw-launch { position: relative; width: 56px; height: 56px; border-radius: 50%; border: 0; background: var(--accent); color: #fff; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,.28); display: grid; place-items: center; transition: transform .18s ease, filter .18s ease; }
 .cw-launch:hover { filter: brightness(1.08); transform: translateY(-2px); }
 .cw-launch svg { position: absolute; transition: opacity .15s, transform .2s; }
