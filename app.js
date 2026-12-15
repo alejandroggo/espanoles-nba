@@ -8471,6 +8471,28 @@ function pjPhoto(name, color) {
   return '<div class="pj-disc" style="background:' + color + '">' + pjIni(name) + '</div>';
 }
 
+// Partidos de un jugador en la temporada más reciente de data.json (0 si aún no ha jugado).
+function pjPartidosTemporada(name) {
+  const all = Object.values(AG_NAME2PLAYER || {});
+  const j = (AG_NAME2PLAYER || {})[drNorm(name)];
+  if (!j || !all.length) return null;
+  let cur = 0;
+  all.forEach(x => (x.temporadas_data || []).forEach(t => { if (t.year > cur) cur = t.year; }));
+  const row = cmpYearRows(j)[cur];
+  return row ? (Number(row.g) || 0) : 0;
+}
+function pjAvisoSinCoincidir(p, ka, kb) {
+  if (!p.en_activo || p.partidos_juntos) return null;
+  const ga = pjPartidosTemporada(p.a), gb = pjPartidosTemporada(p.b);
+  if (ga === null || gb === null) return null;
+  const lleva = (k, g) => g ? k + ' lleva ' + g + ' partido' + (g === 1 ? '' : 's') : k + ' aún no ha jugado';
+  return {
+    nota: 'Sin datos todavía: aún no han compartido pista. La ficha se llenará cuando jueguen juntos.',
+    fact: 'Aún no han coincidido en pista esta temporada: ' + lleva(ka, ga) + ' y '
+      + (ga && gb ? kb + ', ' + gb : lleva(kb, gb)) + '.'
+  };
+}
+
 function pjCard(p, idx) {
   const c = pjCol(p.equipo), gold = p.en_activo;
   let badge;
@@ -8503,12 +8525,15 @@ function pjCard(p, idx) {
     ocblock = '<div class="pj-oc"><div><div class="v dim">—</div><div class="l">Rtg of.</div></div><div><div class="v dim">—</div><div class="l">Rtg def.</div></div><div><div class="v dim">—</div><div class="l">Net Rtg</div></div></div>';
     octitle = '🏀 Con los dos en pista';
   }
-  const ocnote = p.oncourt_nota ? '<div class="pj-note">' + p.oncourt_nota + '</div>' : '';
+  // Pareja en activo que aún no ha coincidido: el aviso sale de los datos para no quedarse viejo.
+  const vivo = pjAvisoSinCoincidir(p, ka, kb);
+  const nota = p.oncourt_nota || (vivo ? vivo.nota : '');
+  const ocnote = nota ? '<div class="pj-note">' + nota + '</div>' : '';
   const ae = p.asist_entre, aek = Object.keys(ae || {});
   const conn = aek.length ? '<div class="pj-conn"><div><div class="v">' + pjNum(ae[aek[0]]) + '</div><div class="l">' + aek[0] + '</div></div>'
     + '<div><div class="v">' + pjNum(ae[aek[1]]) + '</div><div class="l">' + aek[1] + '</div></div></div>' : '';
   const po = p.playoffs ? '<div class="pj-po">🏀 Playoffs · ' + p.playoffs + '</div>' : '';
-  const facts = (p.facts || []).map(f => '<div class="pj-fact"><span class="ic">•</span><div>' + f + '</div></div>').join('');
+  const facts = (p.facts || []).concat(vivo ? [vivo.fact] : []).map(f => '<div class="pj-fact"><span class="ic">•</span><div>' + f + '</div></div>').join('');
 
   return '<div class="pj-card' + (gold ? ' gold' : '') + '">'
     + '<div class="pj-top"><span class="pj-team"><span class="pj-tdot" style="background:' + c + '"></span>' + (p.equipo || '').toUpperCase() + '</span>' + badge + '</div>'
