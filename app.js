@@ -5364,14 +5364,40 @@ function botPrepPlayers(list, data) {
       const yrs = new Set((j.temporadas_data || []).filter(t => t.year && (t.team || '').toUpperCase() !== 'TOT').map(t => t.year));
       j._temporadas = j.temporadas || yrs.size || null;
     }
+    // medias de pérdidas y faltas (solo hay totales en data.json)
+    [j, j.playoffs_totales].forEach(src => {
+      if (!src || !(src.partidos > 0)) return;
+      if (src.tov_g == null && src.tov_total != null) src.tov_g = src.tov_total / src.partidos;
+      if (src.pf_g == null && src.pf_total != null) src.pf_g = src.pf_total / src.partidos;
+    });
   });
 }
 
 // Parejas (compañeros) y duelos (cara a cara) para el buscador PEPU
 let BOT_PAREJAS = [];
 let BOT_DUELOS = [];
+let BOT_SAL = null;   // data/salarios.json (reparto por franquicia)
+// Nombre de franquicia en un año concreto (para el draft: 1985 → New Jersey Nets, no Brooklyn)
+function botTeamNameAt(code, year) {
+  const c = String(code || '').toUpperCase(), y = +year || 9999;
+  if (['BKN', 'BRK', 'NJN'].includes(c) && y < 2012) return 'New Jersey Nets';
+  if (c === 'OKC' && y < 2008) return 'Seattle SuperSonics';
+  if (['NOP', 'NOH'].includes(c) && y < 2013) return 'New Orleans Hornets';
+  if (c === 'CHA' && y >= 2004 && y < 2014) return 'Charlotte Bobcats';
+  if (c === 'MEM' && y < 2001) return 'Vancouver Grizzlies';
+  if (c === 'WAS' && y < 1997) return 'Washington Bullets';
+  return c ? teamInfo(c).name : '—';
+}
+// "16 de diciembre" → [16, 12]
+const BOT_MESES = { enero: 1, febrero: 2, marzo: 3, abril: 4, mayo: 5, junio: 6, julio: 7, agosto: 8, septiembre: 9, setiembre: 9, octubre: 10, noviembre: 11, diciembre: 12 };
+const BOT_MESES_TXT = ['', 'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+function botQDate(q) {
+  const m = q.match(/\b(\d{1,2}) de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)\b/);
+  return m ? [+m[1], BOT_MESES[m[2]]] : null;
+}
 async function botLoadExtras() {
   try { if (!BOT_PAREJAS.length) BOT_PAREJAS = await fetch('data/parejas.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : []); } catch (e) { }
+  try { if (!BOT_SAL) BOT_SAL = await fetch('data/salarios.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null); } catch (e) { }
   try { if (!BOT_DUELOS.length) BOT_DUELOS = await fetch('data/duelos.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : []); } catch (e) { }
 }
 function botFindPareja(a, b) {
@@ -5432,13 +5458,15 @@ const BOT_STATS = [
   { re: /triples?\s*dobles?|triple[- ]?doble/, total: 'td_total', pg: 'td_total', label: 'triples dobles', kind: 'count' },
   { re: /\bpunto|anota|anotad|maximo anotador|max anotador|scorer|\bpts?\b/, total: 'pts_total', pg: 'pts_g', label: 'puntos', kind: 'num' },
   { re: /rebote|\brbd\b|\breb\b/, total: 'rbd_total', pg: 'rbd_g', label: 'rebotes', kind: 'num' },
-  { re: /asist|\bast\b/, total: 'ast_total', pg: 'ast_g', label: 'asistencias', kind: 'num' },
+  { re: /asist|\bast\b|pasador|director de juego/, total: 'ast_total', pg: 'ast_g', label: 'asistencias', kind: 'num' },
   { re: /\brobo|\bstl\b|steal/, total: 'stl_total', pg: 'stl_g', label: 'robos', kind: 'num' },
   { re: /tapon|bloqueo|\bblk\b/, total: 'blk_total', pg: 'blk_g', label: 'tapones', kind: 'num' },
+  { re: /perdida|\btov\b|turnover/, total: 'tov_total', pg: 'tov_g', label: 'pérdidas', kind: 'num' },
+  { re: /\bfaltas\b|falta personal|\bpf\b/, total: 'pf_total', pg: 'pf_g', label: 'faltas personales', kind: 'num' },
+  { re: /tiro libre|libres|\bft%/, total: 'ft_pct', pg: 'ft_pct', label: 'FT% (tiros libres)', kind: 'pct' },
   { re: /porcentaje de (tiro|campo)|tiro de campo|\bfg%|efectividad/, total: 'fg_pct', pg: 'fg_pct', label: 'FG% (tiro de campo)', kind: 'pct' },
   { re: /porcentaje de triple|triple%|\b3p%/, total: 'tres_pct', pg: 'tres_pct', label: '3P% (triples)', kind: 'pct' },
-  { re: /tiro libre|libres|\bft%/, total: 'ft_pct', pg: 'ft_pct', label: 'FT% (tiros libres)', kind: 'pct' },
-  { re: /triples?|\b3pm?\b/, total: 'tres_total', pg: 'tres_g', label: 'triples', kind: 'num' },
+  { re: /triples?|triplista|tirador de tres|\b3pm?\b/, total: 'tres_total', pg: 'tres_g', label: 'triples', kind: 'num' },
   { re: /minuto|\bmin\b/, total: 'min_total', pg: 'min_g', label: 'minutos', kind: 'num' },
   { re: /\btemporadas\b|\bcampañas\b|\bcampanas\b/, total: '_temporadas', pg: '_temporadas', label: 'temporadas', kind: 'count' },
   { re: /partido|juego|\bgp\b/, total: 'partidos', pg: 'partidos', label: 'partidos', kind: 'count' },
@@ -5527,8 +5555,11 @@ function botRankOf(j, field, dim, minGames) {
     const games = dim === 'po' ? (p.playoffs_totales ? p.playoffs_totales.partidos : 0) : p.partidos;
     return { id: p.id, v: src ? src[field] : null, games: games || 0 };
   }).filter(x => x.games > mg && x.v != null).sort((a, b) => b.v - a.v);
-  const i = pool.findIndex(x => x.id === j.id);
-  return i >= 0 ? { rank: i + 1, total: pool.length } : null;
+  const me = pool.find(x => x.id === j.id);
+  if (!me) return null;
+  const rank = pool.filter(x => x.v > me.v).length + 1;
+  const tied = pool.filter(x => x.v === me.v && x.id !== j.id).map(x => (botPlayers.find(p => p.id === x.id) || {}).nombre).filter(Boolean);
+  return { rank, total: pool.length, tied };
 }
 // Partidos por equipo (temporada regular)
 function botTeamGames(j) {
@@ -5561,6 +5592,11 @@ function botTeamSeasonSet(j) {
   return s;
 }
 // Temporadas en que dos jugadores fueron compañeros (mismo equipo y año)
+// Conferencia de cada franquicia (códigos actuales e históricos)
+const BOT_CONF_E = ['ATL', 'BOS', 'BKN', 'BRK', 'NJN', 'CHA', 'CHH', 'CHI', 'CLE', 'DET', 'IND', 'MIA', 'MIL', 'NYK', 'ORL', 'PHI', 'TOR', 'WAS', 'WSB'];
+function botConf(code) { return BOT_CONF_E.includes(String(code || '').toUpperCase()) ? 'Este' : 'Oeste'; }
+// "2,16 m" → 216 ; "109 kg" → 109
+function botBioNum(s) { const m = String(s || '').replace(',', '.').match(/[\d.]+/); if (!m) return null; const v = parseFloat(m[0]); return v < 3 ? Math.round(v * 100) : v; }
 function botTogether(a, b) {
   const sb = botTeamSeasonSet(b);
   return [...botTeamSeasonSet(a)].filter(x => sb.has(x))
@@ -5592,12 +5628,23 @@ function botSeasonMain(j, year) {
 function botSeasonTeams(j, year) {
   return botSeasonRows(j, year).filter(t => String(t.team || '').toUpperCase() !== 'TOT').map(t => (t.team || '').toUpperCase());
 }
+// "A", "A y B", "A, B y C"
+function botJoinY(arr) { return arr.length > 1 ? arr.slice(0, -1).join(', ') + ' y ' + arr[arr.length - 1] : (arr[0] || ''); }
+// Líderes empatados (mismo valor mostrado) y el siguiente distinto de una lista ya ordenada
+function botTies(rows, fmtOf) {
+  if (!rows.length) return { tied: [], next: null };
+  const f0 = fmtOf(rows[0]);
+  return { tied: rows.filter(r => fmtOf(r) === f0), next: rows.find(r => fmtOf(r) !== f0) || null };
+}
 function botRankSentence(j, field, dim, label, minGames) {
   const r = botRankOf(j, field, dim, minGames);
   if (!r) return '';
   const poTxt = dim === 'po' ? ' en playoffs' : '';
-  if (r.rank === 1) return ` Es el <b>máximo</b> de todos los españoles en ${label}${poTxt}.`;
-  return ` Ocupa el <b>${r.rank}º</b> puesto entre los españoles en ${label}${poTxt}.`;
+  const emp = r.tied && r.tied.length ? `, empatado con ${botJoinY(r.tied)}` : '';
+  if (r.rank === 1) return r.tied && r.tied.length
+    ? ` Comparte el <b>máximo</b> de los españoles en ${label}${poTxt} con ${botJoinY(r.tied)}.`
+    : ` Es el <b>máximo</b> de todos los españoles en ${label}${poTxt}.`;
+  return ` Ocupa el <b>${r.rank}º</b> puesto entre los españoles en ${label}${poTxt}${emp}.`;
 }
 
 // ── Soporte para temas nuevos (career highs, premios por tipo, dorsales, transacciones, efemérides, posición) ──
@@ -5625,7 +5672,7 @@ const BOT_POS = [
   { re: /ala[- ]?pivots?|power forward/, pos: 'Ala-Pívot', label: 'ala-pívot' },
   { re: /\baleros?\b|small forward/, pos: 'Alero', label: 'alero' },
   { re: /\bescoltas?\b|shooting guard/, pos: 'Escolta', label: 'escolta' },
-  { re: /\bbases?\b|point guard/, pos: 'Base', label: 'base' },
+  { re: /\bbases?\b(?! de datos)|point guard/, pos: 'Base', label: 'base' },
 ];
 // Fecha de efeméride: admite "1 jan 2015" y "2015-02-08". Devuelve [día, mes] o null.
 const BOT_MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12, ene: 1, abr: 4, ago: 8, dic: 12 };
@@ -5702,7 +5749,8 @@ function botAnswer(raw) {
   if (year == null && curYear) {
     if (/esta temporada|este ano|este curso|temporada actual|temporada en curso|en lo que va de (temporada|curso)/.test(q)) year = curYear;
     else if (/\bahora\b|actualmente|hoy en dia|en activo|actuales|en la actualidad/.test(q) && !(players.length && stat)) year = curYear;
-    else if (/cuantos espanoles (hay|juegan|quedan)/.test(q) && !/historia|han jugado|nunca|alguna vez/.test(q)) year = curYear;
+    else if (/cuantos espanoles (hay|juegan|quedan)/.test(q) && !/historia|han jugado|nunca|alguna vez|base de datos/.test(q)) year = curYear;
+    else if (/temporada pasada|pasada temporada|ano pasado|curso pasado|campana pasada|ultima temporada completa/.test(q)) year = curYear - 1;
   }
 
   // Seguimiento conversacional: hereda lo que falte de la pregunta anterior
@@ -5721,9 +5769,227 @@ function botAnswer(raw) {
   const dimTxt = dim === 'po' ? ' en playoffs' : '';
   botPending = { players, stat, year, dim, perGame, count: false };
 
+  // N5) "¿Cuál es la mejor temporada de Pau?": su mejor año por una métrica (puntos por defecto)
+  if (players.length === 1 && year == null && /(mejor|peor) (temporada|ano|campana|curso)|temporada mas (anotadora|productiva)|(mejores|peores) temporadas/.test(q)) {
+    const j = players[0];
+    const worst = /peor/.test(q);
+    const src = dim === 'po' ? (j.playoffs_temporadas || []) : (j.temporadas_data || []);
+    const by = {};
+    src.forEach(t => { if (t.year && (!(t.year in by) || t.team === 'TOT')) by[t.year] = t; });
+    const m = (stat && stat.kind !== 'count' && stat.pg !== '_temporadas') ? stat : BOT_STATS.find(x => x.label === 'puntos');
+    const minG = dim === 'po' ? 1 : 20;
+    let rows = Object.values(by).filter(r => r[m.pg] != null);
+    if (rows.some(r => r.g >= minG)) rows = rows.filter(r => r.g >= minG);
+    rows.sort((a, b) => worst ? a[m.pg] - b[m.pg] : b[m.pg] - a[m.pg]);
+    if (rows.length) {
+      const teamsOf = r => r.team === 'TOT'
+        ? src.filter(t => t.year === r.year && t.team !== 'TOT').map(t => teamInfo(t.team).name).join(' y ')
+        : teamInfo(r.team).name;
+      const top = rows[0];
+      const linea = r => `${fmtDec1(r.pts_g)} puntos, ${fmtDec1(r.rbd_g)} rebotes y ${fmtDec1(r.ast_g)} asistencias`;
+      const valTxt = ['puntos', 'rebotes', 'asistencias'].includes(m.label) ? '' : ` (${botFmt(m, top[m.pg], true)} de ${m.label}${m.kind === 'pct' ? '' : ' por partido'})`;
+      const otra = m.label === 'rebotes' ? 'asistencias' : 'rebotes';
+      const sig = rows.slice(1, 3).map(r => `${drSeason(r.year)} (${botFmt(m, r[m.pg], true)})`);
+      return `Por ${m.kind === 'pct' ? m.label : m.label + ' por partido'}, la ${worst ? 'peor' : 'mejor'} temporada${dimTxt} de <b>${j.nombre}</b> fue la <b>${drSeason(top.year)}</b> con ${teamsOf(top)}${valTxt}: ${linea(top)} en ${top.g} partidos.${sig.length ? ` Le siguen ${sig.join(' y ')}.` : ''} ${botPlayerChip(j)}
+        <div class="bot-sub">${dim === 'po' ? '' : `Solo temporadas con al menos ${minG} partidos. `}Puedes pedirla por otra estadística: "${worst ? 'peor' : 'mejor'} temporada de ${j.nombre.split(' ').pop()} en ${otra}".</div>`;
+    }
+  }
+
+  // N6) RÉCORD EN UNA SOLA TEMPORADA ("¿quién robó más balones en una temporada?")
+  if (stat && !players.length && year == null && /en una (sola |misma |unica )?temporada|en un (solo )?ano\b|en una (sola )?campana|en un (solo )?curso/.test(q)) {
+    const pgMode = perGame || stat.kind === 'pct';
+    const rows = [];
+    botPlayers.forEach(j => {
+      const src = dim === 'po' ? (j.playoffs_temporadas || []) : (j.temporadas_data || []);
+      const by = {};
+      src.forEach(t => { if (t.year && (!(t.year in by) || t.team === 'TOT')) by[t.year] = t; });
+      Object.values(by).forEach(t => {
+        const g = t.g || 0; if (!g) return;
+        let v;
+        if (stat.total === 'partidos') v = g;
+        else if (stat.total === '_temporadas') return;
+        else if (stat.label === 'triples dobles') v = t.td;
+        else if (stat.kind === 'pct') { if (g < (dim === 'po' ? 8 : 40)) return; v = t[stat.pg]; }
+        else { const per = t[stat.pg]; if (per == null) return; v = pgMode ? (g >= (dim === 'po' ? 8 : 40) ? per : null) : Math.round(per * g); }
+        if (v != null) rows.push({ j, t, v });
+      });
+    });
+    if (rows.length) {
+      rows.sort((a, b) => asc ? a.v - b.v : b.v - a.v);
+      const fmtV = v => stat.kind === 'pct' ? fmtPct(v) : (pgMode && stat.kind === 'num' ? fmtDec1(v) : fmtEnt(v));
+      const teamsOf = r => r.t.team === 'TOT' ? (dim === 'po' ? r.j.playoffs_temporadas : r.j.temporadas_data).filter(x => x.year === r.t.year && x.team !== 'TOT').map(x => teamInfo(x.team).name).join(' y ') : teamInfo(r.t.team).name;
+      const top5 = rows.slice(0, 5);
+      const { tied, next } = botTies(top5, r => fmtV(r.v));
+      const desc = r => `<b>${r.j.nombre}</b> en ${drSeason(r.t.year)} (${teamsOf(r)})`;
+      const pgTxt = pgMode && stat.kind === 'num' ? ' por partido' : '';
+      const lead = tied.length > 1
+        ? `El récord español de <b>${stat.label}</b>${pgTxt}${dimTxt} en una temporada es de <b>${fmtV(rows[0].v)}</b>, compartido por ${botJoinY(tied.map(desc))}.`
+        : `El récord español de <b>${stat.label}</b>${pgTxt}${dimTxt} en una temporada es de <b>${fmtV(rows[0].v)}</b>, de ${desc(rows[0])}.`;
+      const cola = next ? ` Le sigue ${desc(next)} con ${fmtV(next.v)}.` : '';
+      const nota = pgMode && stat.kind === 'num' ? ` Solo temporadas con al menos ${dim === 'po' ? 8 : 40} partidos.` : '';
+      return `${lead}${cola} ${botPlayerChip(rows[0].j)}${botMore(`<ol class="bot-rank">${top5.map(r => `<li><span>${r.j.nombre} (${drSeason(r.t.year)})</span><b>${fmtV(r.v)}</b></li>`).join('')}</ol>`)}${nota ? `<div class="bot-sub">${nota.trim()}</div>` : ''}`;
+    }
+  }
+
+  // N7) EQUIPO ACTUAL ("¿dónde juega Hugo?", "¿en qué equipo está Aldama?")
+  if (players.length && !stat && !team && (year == null || year === curYear)
+      && /donde juega|donde esta jugando|en que equipo (esta|juega)|en que equipo milita|para que equipo juega|equipo actual|a que equipo pertenece|de que equipo es|sigue jugando|sigue en la nba|esta retirado|se ha retirado|se retiro|sigue en activo|esta en activo/.test(q)) {
+    return players.map(j => {
+      const tm = curYear && botCurTeam(j, curYear);
+      if (tm) return `${/sigue|retir|activo/.test(q) ? 'Sí. ' : ''}<b>${j.nombre}</b> juega esta temporada (${drSeason(curYear)}) en <b>${teamInfo(tm).name}</b>. ${botPlayerChip(j)}`;
+      if (!(j.partidos > 0)) return `<b>${j.nombre}</b> no llegó a debutar en la NBA. ${botPlayerChip(j)}`;
+      const ys = Object.keys(cmpYearRows(j)).map(Number).sort((a, b) => a - b);
+      const ly = ys[ys.length - 1], lt = ly ? botCurTeam(j, ly) : null;
+      return `${/sigue|retir|activo/.test(q) && !/retir/.test(q) ? 'No. ' : ''}<b>${j.nombre}</b> ya no juega en la NBA.${lt ? ` Su último equipo fue <b>${teamInfo(lt).name}</b>, en la temporada ${drSeason(ly)}.` : ''} ${botPlayerChip(j)}`;
+    }).join('<hr class="bot-hr">');
+  }
+
+  // N8) ALTURA / PESO / LUGAR DE NACIMIENTO (mapa BIO)
+  if (players.length && /cuanto mide|\bmide\b|altura|estatura|cuanto pesa|\bpesa\b|\bpeso\b|de donde es|donde nacio|lugar de nacimiento|natural de|de que ciudad|de que pais|ciudad natal/.test(q)) {
+    const wantH = /mide|altura|estatura/.test(q), wantW = /pesa|peso/.test(q), wantO = /donde|natural|ciudad|pais/.test(q);
+    return players.map(j => {
+      const b = BIO[drNorm(j.nombre)] || {};
+      const parts = [];
+      if (wantH) parts.push(b.altura ? `mide <b>${b.altura}</b>` : null);
+      if (wantW) parts.push(b.peso ? `pesa <b>${b.peso}</b>` : null);
+      if (wantO) parts.push(b.origen ? `nació en <b>${b.origen}</b>` : null);
+      const ok = parts.filter(Boolean);
+      if (!ok.length) return `No tengo ese dato de <b>${j.nombre}</b>. ${botPlayerChip(j)}`;
+      return `<b>${j.nombre}</b> ${botJoinY(ok)}. ${botPlayerChip(j)}`;
+    }).join('<hr class="bot-hr">');
+  }
+
+  // N9) RANKING POR NÚMERO DE EQUIPOS ("¿qué español ha jugado en más equipos?")
+  if (!players.length && !stat && /(mas|menos) (equipos|franquicias)/.test(q)) {
+    const r = botPlayers.map(j => ({ j, n: botTeamsOf(j).length })).filter(x => x.n > 0).sort((a, b) => asc ? a.n - b.n : b.n - a.n);
+    if (r.length) {
+      const { tied, next } = botTies(r, x => String(x.n));
+      const lead = tied.length > 1
+        ? `Los españoles que han jugado en ${asc ? 'menos' : 'más'} equipos de la NBA son ${botJoinY(tied.map(x => `<b>${x.j.nombre}</b>`))}, con <b>${r[0].n}</b> cada uno.`
+        : `El español que ha jugado en ${asc ? 'menos' : 'más'} equipos de la NBA es <b>${r[0].j.nombre}</b>, con <b>${r[0].n}</b>: ${botTeamsOf(r[0].j).map(t => teamInfo(t).name).join(', ')}.`;
+      return `${lead}${next ? ` ${tied.length > 1 ? 'Les' : 'Le'} sigue <b>${next.j.nombre}</b> (${next.n}).` : ''} ${tied.map(x => botPlayerChip(x.j)).join(' ')}${botMore(`<ol class="bot-rank">${r.slice(0, 6).map(x => `<li><span>${x.j.nombre}</span><b>${x.n}</b></li>`).join('')}</ol>`)}`;
+    }
+  }
+
+  // N10) MARCAS AL ALCANCE ("¿quién está a punto de superar a otro español?", "¿qué récord puede batir Aldama?")
+  if (/a punto de (superar|batir|pasar|alcanzar)|cerca de (superar|batir|pasar|alcanzar)|puede (superar|batir|pasar)|podria (superar|batir)|marcas? al alcance|proxim[oa]s? (marcas|records|superaciones)|que records? (puede|podria)|va a superar/.test(q)) {
+    let list = [];
+    try { list = rwBuild({ jugadores: botPlayers }); } catch (e) { list = []; }
+    if (players.length) list = list.filter(x => players.some(p => p.id === x.j.id));
+    const link = `<div class="bot-sub"><a href="marcas.html">Ver marcas al alcance →</a></div>`;
+    if (!list.length) return `${players.length ? `<b>${players.map(p => p.nombre).join('</b> y <b>')}</b> no tiene` : 'No hay'} ninguna marca a punto de caer ahora mismo. ${link}`;
+    const desc = x => {
+      const g = x.games && x.stat !== 'partidos' ? (x.games === 1 ? ' (puede caer en su próximo partido)' : ` (a unos ${x.games} partidos a su ritmo)`) : '';
+      const un = n => `${fmtEnt(n)} ${n === 1 ? ({ tapones: 'tapón', 'triples dobles': 'triple doble' }[x.stat] || x.stat.replace(/s$/, '')) : x.stat}`;
+      if (x.type === 'pass') return `<b>${x.j.nombre}</b> está a <b>${un(x.gap)}</b> de superar a ${x.rival}${g}`;
+      if (x.type === 'round') return `<b>${x.j.nombre}</b> está a <b>${un(x.gap)}</b> de llegar a ${fmtEnt(x.milestone)}${g}`;
+      return `<b>${x.j.nombre}</b> está a <b>${un(x.gap)}</b> del récord español en una temporada (${x.recPlayer}, ${drSeason(x.recYear)})${g}`;
+    };
+    const top = list.slice(0, 4);
+    return `${players.length ? 'Lo más cercano' : 'Las marcas más cercanas'}:<ul class="bot-list">${top.map(x => `<li>${desc(x)}.</li>`).join('')}</ul>${link}`;
+  }
+
+  // N11) MEJOR JUGADOR ESPAÑOL DE LA HISTORIA (opinión: se responde con números)
+  if (!players.length && !stat && !BOT_POS.some(p => p.re.test(q))
+      && /mejor (jugador|espanol)|el mejor de (la historia|todos|siempre)|mas grande de la historia|\bgoat\b/.test(q)
+      && !/defensor|novato|rookie|sexto|temporada|partido|draft|mes\b|quinteto/.test(q)) {
+    const byPts = botPlayers.filter(j => j.pts_total).sort((a, b) => b.pts_total - a.pts_total);
+    const palm = j => {
+      const n = t => botAwards(j, t).length;
+      const r = Object.keys(botRings(j)).length;
+      return [r ? `${r} anillo${r > 1 ? 's' : ''}` : null, n('All Star') ? `${n('All Star')} All-Star` : null, n('All NBA') ? `${n('All NBA')} All-NBA` : null, n('ROY') ? 'Rookie del Año' : null, n('DPOY') ? 'Mejor Defensor del Año' : null].filter(Boolean);
+    };
+    const [a, b] = byPts;
+    if (a) {
+      return `Es una cuestión de opinión, pero por números y palmarés el candidato es <b>${a.nombre}</b>: máximo anotador español (${fmtEnt(a.pts_total)} puntos) y ${botJoinY(palm(a))}.${b ? ` Detrás suele situarse <b>${b.nombre}</b> (${botJoinY(palm(b))}).` : ''} ${botPlayerChip(a)}${b ? botPlayerChip(b) : ''}<div class="bot-sub"><a href="comparador.html?a=${encodeURIComponent(a.id)}${b ? `&b=${encodeURIComponent(b.id)}` : ''}">Compararlos →</a></div>`;
+    }
+  }
+
+  // N12) SALUDO / AYUDA
+  if (!players.length && !stat && (/^(hola|buenas|hey|buenos dias|buenas tardes)\b/.test(qClean) || /que (puedes|sabes) hacer|que te puedo preguntar|como funcionas|\bayuda\b|que preguntas/.test(q))
+      && q.replace(/^[¿¡\s]*(hola|buenas|hey)[\s,!.]*(pepu)?[\s,!.]*/, '').replace(/que (puedes|sabes) hacer|que te puedo preguntar|como funcionas|ayuda|[¿?¡!.,\s]/g, '').length < 3) {
+    return `¡Hola! Soy PEPU y respondo con los datos de la web sobre los españoles en la NBA. Prueba con:<ul class="bot-list"><li>«¿Cuántos puntos tiene Pau Gasol?»</li><li>«¿Quién tiene más triples?»</li><li>«¿Qué promedió Aldama la temporada pasada?»</li><li>«Compara a Ricky y Calderón»</li><li>«¿Cuánto ganó Ricky en Minnesota?»</li><li>«¿Qué pasó el 16 de diciembre?»</li></ul>`;
+  }
+
+  // N13) LO QUE NO ESTÁ EN LOS DATOS: lesiones, calendario, último partido, vida después de la NBA
+  if (/lesion|lesionad|injur|baja medica/.test(q) && !stat) {
+    return `No tengo información de lesiones: PEPU solo trabaja con estadísticas, salarios, premios y la historia de cada jugador.`;
+  }
+  if (/juega hoy|partido de hoy|partido hoy|proximo partido|cuando juega|a que hora juega|calendario/.test(q)) {
+    return `No tengo el calendario de partidos. Puedo darte cómo va${players.length ? ` <b>${players[0].nombre}</b>` : ''} esta temporada: prueba con «¿Qué promedia ${players.length ? players[0].nombre.split(' ').pop() : 'Aldama'} esta temporada?».`;
+  }
+  if (players.length && /anoche|\bayer\b|ultimo partido|en el partido de|el otro dia/.test(q)) {
+    return players.map(j => {
+      const t = curYear && botSeasonMain(j, curYear);
+      const lin = t ? ` Esta temporada (${drSeason(curYear)}) promedia <b>${fmtDec1(t.pts_g)} puntos, ${fmtDec1(t.rbd_g)} rebotes y ${fmtDec1(t.ast_g)} asistencias</b> en ${t.g} partidos.` : '';
+      return `No tengo los partidos uno a uno, así que no sé qué hizo <b>${j.nombre}</b> en su último partido.${lin} ${botPlayerChip(j)}`;
+    }).join('<hr class="bot-hr">');
+  }
+  if (players.length && /despues de (la nba|dejar la nba|salir de la nba)|tras (la nba|dejar la nba)|despues de su etapa/.test(q)) {
+    return players.map(j => {
+      const pn = Array.isArray(j.post_nba) ? j.post_nba : (j.post_nba ? [j.post_nba] : []);
+      if (!pn.length) return `No tengo datos de lo que hizo <b>${j.nombre}</b> después de la NBA. ${botPlayerChip(j)}`;
+      return `Después de la NBA, <b>${j.nombre}</b>: ${pn.map(x => typeof x === 'string' ? x : [x.equipo || x.club, x.liga, x.años || x.anios || x.years].filter(Boolean).join(', ')).join('; ')}. ${botPlayerChip(j)}`;
+    }).join('<hr class="bot-hr">');
+  }
+
+  // N14) FINALES DE LA NBA (no hay rondas de playoffs en la base → se dice y se dan los títulos)
+  if (/\bfinal(es)? (de la )?nba|\bfinales\b|jugado (la|una|las) finales?/.test(q) && !/copa|cup/.test(q)) {
+    const champs = botPlayers.map(j => ({ j, r: botRings(j) })).filter(x => Object.keys(x.r).length);
+    const lista = botJoinY(champs.map(x => `<b>${x.j.nombre}</b> (${Object.entries(x.r).map(([y, t]) => `${y}, ${teamInfo(t).name}`).join('; ')})`));
+    return `No tengo las rondas de playoffs, así que no puedo contar las Finales jugadas. Sí sé quién las ganó: ${lista}. ${champs.map(x => botPlayerChip(x.j)).join('')}`;
+  }
+
+  // N15) CONFERENCIA ("¿qué españoles juegan en el Oeste?")
+  if (/\b(oeste|este)\b|conferencia (este|oeste)|conferencia (del )?(este|oeste)|western|eastern/.test(q) && !players.length && !stat) {
+    const conf = /oeste|western/.test(q) ? 'Oeste' : 'Este';
+    const hist = /han jugado|jugaron|historia|alguna vez|nunca/.test(q);
+    if (!hist && curYear) {
+      const act = botPlayers.map(j => ({ j, t: botCurTeam(j, curYear) })).filter(x => x.t && botConf(x.t) === conf);
+      if (!act.length) return `Esta temporada (${drSeason(curYear)}) no hay ningún español en la Conferencia ${conf}.`;
+      return `Esta temporada (${drSeason(curYear)}) ${act.length === 1 ? 'juega 1 español' : `juegan <b>${act.length}</b> españoles`} en la Conferencia ${conf}: ${botJoinY(act.map(x => `<b>${x.j.nombre}</b> (${teamInfo(x.t).name})`))}. ${act.map(x => botPlayerChip(x.j)).join('')}`;
+    }
+    const all = botPlayers.filter(j => botTeamsOf(j).some(t => botConf(t) === conf));
+    return `<b>${all.length}</b> españoles han jugado en equipos de la Conferencia ${conf}: ${botJoinY(all.map(j => `<b>${j.nombre}</b>`))}.`;
+  }
+
+  // N16) MÁS ALTO / BAJO / PESADO (mapa BIO)
+  if (!players.length && /mas (alto|bajo|pesado|ligero)|mayor (altura|estatura)|menor (altura|estatura)|mas grande fisicamente/.test(q) && !/draft|elegid|pick|salario|pagad|cobr|gan/.test(q)) {
+    const peso = /pesado|ligero/.test(q), menos = /bajo|ligero|menor/.test(q);
+    const rows = botPlayers.map(j => { const b = BIO[drNorm(j.nombre)] || {}; return { j, txt: peso ? b.peso : b.altura, v: botBioNum(peso ? b.peso : b.altura) }; }).filter(x => x.v);
+    rows.sort((a, b) => menos ? a.v - b.v : b.v - a.v);
+    if (rows.length) {
+      const { tied, next } = botTies(rows, x => String(x.v));
+      const adj = peso ? (menos ? 'más ligero' : 'más pesado') : (menos ? 'más bajo' : 'más alto');
+      const lead = tied.length > 1 ? `Los españoles ${adj.replace('más', 'más')}s de la NBA son ${botJoinY(tied.map(x => `<b>${x.j.nombre}</b>`))}, con <b>${tied[0].txt}</b>.` : `El español ${adj} de la NBA es <b>${rows[0].j.nombre}</b>, con <b>${rows[0].txt}</b>.`;
+      return `${lead}${next ? ` ${tied.length > 1 ? 'Les' : 'Le'} sigue <b>${next.j.nombre}</b> (${next.txt}).` : ''} ${tied.map(x => botPlayerChip(x.j)).join('')}${botMore(`<ol class="bot-rank">${rows.slice(0, 6).map(x => `<li><span>${x.j.nombre}</span><b>${x.txt}</b></li>`).join('')}</ol>`)}`;
+    }
+  }
+
+  // N17) DEBUTARON EN UN AÑO NATURAL ("¿qué españoles debutaron en 2024?")
+  if (!players.length && /debut/.test(q) && /\b(19[89]\d|20[0-3]\d)\b/.test(q) && !/-\d{2}\b/.test(text)) {
+    const y = +q.match(/\b(19[89]\d|20[0-3]\d)\b/)[1];
+    const deb = botPlayers.filter(j => j.primer_partido && j.primer_partido.fecha && Math.floor((botDateNum(j.primer_partido.fecha) || 0) / 10000) === y)
+      .sort((a, b) => botDateNum(a.primer_partido.fecha) - botDateNum(b.primer_partido.fecha));
+    if (!deb.length) return `Ningún español debutó en la NBA en ${y}. <div class="bot-sub"><a href="debut.html">Ver todos los debuts →</a></div>`;
+    return `En ${y} ${deb.length === 1 ? 'debutó 1 español' : `debutaron <b>${deb.length}</b> españoles`} en la NBA: ${botJoinY(deb.map(j => `<b>${j.nombre}</b> (${j.primer_partido.fecha}, ${teamInfo(j.primer_partido.equipo).name})`))}. ${deb.map(botPlayerChip).join('')}<div class="bot-sub"><a href="debut.html">Ver todos los debuts →</a></div>`;
+  }
+
+  // N18) COMPARAR TRES O MÁS JUGADORES
+  if (players.length >= 3 && /vs|versus|compar|contra|\bo\b|quien (es|fue) mejor/.test(q)) {
+    const P = players.slice(0, 3);
+    const rowsTxt = j => {
+      const r = Object.keys(botRings(j)).length;
+      return `<li><span><b>${j.nombre}</b></span> ${fmtEnt(j.partidos || 0)} partidos · ${fmtDec1(j.pts_g)} pts · ${fmtDec1(j.rbd_g)} reb · ${fmtDec1(j.ast_g)} ast${r ? ` · ${r} anillo${r > 1 ? 's' : ''}` : ''}</li>`;
+    };
+    const best = (f, l) => { const top = P.slice().sort((a, b) => (b[f] || 0) - (a[f] || 0))[0]; return `${l}: <b>${top.nombre}</b>`; };
+    const href = `comparador.html?a=${encodeURIComponent(P[0].id)}&b=${encodeURIComponent(P[1].id)}&c=${encodeURIComponent(P[2].id)}`;
+    return `Comparativa de ${botJoinY(P.map(j => `<b>${j.nombre}</b>`))} (medias por partido en la NBA):<ul class="bot-list">${P.map(rowsTxt).join('')}</ul>Lidera en ${[best('pts_g', 'puntos'), best('rbd_g', 'rebotes'), best('ast_g', 'asistencias')].join(', ')}.${players.length > 3 ? ' (El comparador admite tres jugadores.)' : ''} ${P.map(botPlayerChip).join('')}<div class="bot-sub"><a href="${href}">Ver comparación completa →</a></div>`;
+  }
+
   // N1) PIONERO / ÚLTIMO EN LLEGAR ("¿quién fue el primer español en la NBA?")
   if (!players.length && /(primer|primero|pionero|ultimo)/.test(q) && /espanol|en la nba|en (llegar|jugar|debutar)/.test(q)
-      && !/anillo|campeon|all|premio|triple|draft|elegid|pick|ganar|mvp|rookie|novato del/.test(q)) {
+      && !/anillo|campeon|all|premio|triple|draft|elegid|pick|ganar|mvp|rookie|novato del|fichaj|traspas|movimient|transacc|firm|cortad|renov|efemerid|hito/.test(q)) {
     const deb = botPlayers.map(j => ({ j, d: botDateNum(j.primer_partido && j.primer_partido.fecha) })).filter(x => x.d).sort((a, b) => a.d - b.d);
     if (deb.length) {
       const last = /ultimo/.test(q) && !/primer|pionero/.test(q);
@@ -5748,16 +6014,52 @@ function botAnswer(raw) {
   // N3) DRAFT sin jugador: pick más alto / más bajo / cuántos drafteados
   if (!players.length && /draft|drafte|elegid|pick|seleccionad/.test(q) && !year) {
     const dr = botPlayers.filter(j => j.draft && j.draft_pick).sort((a, b) => a.draft_pick - b.draft_pick);
+    const fmtD = j => `<b>${j.nombre}</b> (#${j.draft_pick}, ${j.draft_anio}, ${botTeamNameAt(j.draft_equipo, j.draft_anio)})`;
+    // Número 1 del draft
+    if (dr.length && /numero (1|uno)\b|\bnº ?1\b|#1\b|primera eleccion|primer pick|elegido primero/.test(q)) {
+      const n1 = dr.filter(j => j.draft_pick === 1);
+      if (n1.length) return `${botJoinY(n1.map(fmtD))} ${n1.length === 1 ? 'fue' : 'fueron'} número 1 del draft. ${n1.map(botPlayerChip).join('')}`;
+      return `Ningún español ha sido número 1 del draft. El elegido más alto es ${fmtD(dr[0])}, seguido de ${fmtD(dr[1])}. ${botPlayerChip(dr[0])}<div class="bot-sub"><a href="draft.html">Ver el draft →</a></div>`;
+    }
+    // Primera / segunda ronda
+    if (dr.length && /(primera|segunda) ronda/.test(q) && !/cuantos|numero de/.test(q)) {
+      const r1 = /primera/.test(q);
+      const l = dr.filter(j => r1 ? j.draft_pick <= 30 : j.draft_pick > 30).sort((a, b) => a.draft_anio - b.draft_anio);
+      return `<b>${l.length}</b> españoles fueron elegidos en ${r1 ? 'primera' : 'segunda'} ronda: ${botJoinY(l.map(j => `<b>${j.nombre}</b> (${j.draft_anio}, #${j.draft_pick})`))}. <div class="bot-sub"><a href="draft.html">Ver el draft →</a></div>`;
+    }
+    // Por franquicia ("¿cuántos españoles drafteó Memphis?")
+    if (team) {
+      const alias = { MEM: ['MEM', 'VAN'], OKC: ['OKC', 'SEA'], BKN: ['BKN', 'BRK', 'NJN'], BRK: ['BKN', 'BRK', 'NJN'], NOP: ['NOP', 'NOH', 'NOK'], WAS: ['WAS', 'WSB'] }[team] || [team];
+      const l = botPlayers.filter(j => j.draft && alias.includes(String(j.draft_equipo || '').toUpperCase())).sort((a, b) => a.draft_anio - b.draft_anio);
+      if (!l.length) return `<b>${teamInfo(team).name}</b> no ha elegido a ningún español en el draft. <div class="bot-sub"><a href="draft.html">Ver el draft →</a></div>`;
+      return `<b>${teamInfo(team).name}</b> ha elegido a <b>${l.length}</b> español${l.length > 1 ? 'es' : ''} en el draft: ${botJoinY(l.map(j => `<b>${j.nombre}</b> (${j.draft_anio}, #${j.draft_pick || '?'})`))}. ${l.map(botPlayerChip).join('')}`;
+    }
+    // No drafteados
+    if (/no (fueron |fue |han sido |ha sido )?(draftead|elegid|seleccionad)|sin (ser )?(draft|elegid|seleccionad)|undrafted/.test(q)) {
+      const und = botPlayers.filter(j => !j.draft);
+      if (!und.length) return `Todos los españoles de la base de datos fueron drafteados.`;
+      const desc = j => `<b>${j.nombre}</b>${(j.partidos || 0) > 0 ? '' : ' (no llegó a debutar)'}`;
+      return `<b>${und.length}</b> españoles llegaron a la NBA sin ser drafteados: ${botJoinY(und.map(desc))}. <div class="bot-chips">${und.map(botPlayerChip).join('')}</div>`;
+    }
+    // Primer / último español elegido (orden cronológico)
+    if (dr.length && /\b(primer|primero|ultimo|mas reciente)\b/.test(q) && !/ronda/.test(q)) {
+      const last = /ultimo|mas reciente/.test(q);
+      const chron = botPlayers.filter(j => j.draft && j.draft_anio).sort((a, b) => (a.draft_anio - b.draft_anio) || ((a.draft_pick || 99) - (b.draft_pick || 99)));
+      const ord = last ? chron.slice().reverse() : chron;
+      const top = ord[0], next = ord.slice(1, 3);
+      const fmt = j => `<b>${j.nombre}</b> (${j.draft_anio}, #${j.draft_pick || '?'}, ${botTeamNameAt(j.draft_equipo, j.draft_anio)})`;
+      return `El ${last ? 'último' : 'primer'} español elegido en el draft de la NBA ${last ? 'es' : 'fue'} ${fmt(top)}.${next.length ? ` ${last ? 'Antes' : 'Después'} llegaron ${botJoinY(next.map(fmt))}.` : ''} ${botPlayerChip(top)}<div class="bot-sub"><a href="draft.html">Ver el draft →</a></div>`;
+    }
     if (dr.length && /cuantos|numero de/.test(q)) {
       const r1 = dr.filter(j => j.draft_pick <= 30).length;
       const und = botPlayers.filter(j => !j.draft).length;
       return `<b>${dr.length}</b> españoles han sido elegidos en el draft de la NBA: <b>${r1}</b> en primera ronda y <b>${dr.length - r1}</b> en segunda. Otros <b>${und}</b> llegaron sin ser drafteados. <div class="bot-sub"><a href="draft.html">Ver el draft →</a></div>`;
     }
     if (dr.length && superl) {
-      const low = /mas bajo|mas tarde|ultimo|peor|mas alto numero/.test(q);
+      const low = /mas bajo|mas tarde|peor|mas alto numero/.test(q);
       const ord = low ? dr.slice().reverse() : dr;
       const top = ord[0], next = ord.slice(1, 3);
-      const fmt = j => `<b>${j.nombre}</b> (#${j.draft_pick}, ${j.draft_anio}, ${teamInfo(j.draft_equipo).name})`;
+      const fmt = j => `<b>${j.nombre}</b> (#${j.draft_pick}, ${j.draft_anio}, ${botTeamNameAt(j.draft_equipo, j.draft_anio)})`;
       return `El español elegido ${low ? 'más abajo' : 'más alto'} en el draft es ${fmt(top)}.${next.length ? ` Le ${next.length > 1 ? 'siguen' : 'sigue'} ${next.map(fmt).join(' y ')}.` : ''} ${botPlayerChip(top)}${botMore(`<ol class="bot-rank">${ord.slice(0, 5).map(j => `<li><span>${j.nombre} (${j.draft_anio})</span><b>#${j.draft_pick}</b></li>`).join('')}</ol>`)}`;
     }
   }
@@ -5775,7 +6077,7 @@ function botAnswer(raw) {
   }
 
   // 0) COMPAÑEROS: españoles que jugaron juntos (mismo equipo y temporada)
-  if (/\bparejas?\b|juntos|junto a|compañer|companer|coincid|mismo equipo|a la vez|de compañero|con (que|quien|algun|otro|otros?|algun otro) espanol|con espanoles|con algun espanol/.test(q)) {
+  if (/\bparejas?\b|juntos|junto a|compañer|companer|coincid|mismo equipo|a la vez|de compañero|con (que|quien|algun|otro|otros?|algun otro) espanol|con espanoles|con algun espanol|con quien (jugo|ha jugado|coincidio|compartio|juega)/.test(q)) {
     const caveat = `<div class="bot-sub">Es el dato de temporadas compartidas en el mismo equipo; no tengo el recuento exacto de partidos juntos en pista.</div>`;
     if (players.length >= 2) {
       const [a, b] = players;
@@ -5819,13 +6121,20 @@ function botAnswer(raw) {
       const c = tIn(botTogether(botPlayers[i], botPlayers[k]));
       if (c.length) seen.push({ a: botPlayers[i], b: botPlayers[k], c });
     }
+    if (seen.length && /mas (temporadas|anos|tiempo|partidos)|(que|quien|cual).*(mas)/.test(q)) {
+      const ny = x => new Set(x.c.map(s => s.year)).size;
+      const r = seen.slice().sort((a, b) => ny(b) - ny(a));
+      const { tied, next } = botTies(r, x => String(ny(x)));
+      const d = x => `<b>${x.a.nombre}</b> y <b>${x.b.nombre}</b> (${[...new Set(x.c.map(s => teamInfo(s.team).label + ' ' + drSeason(s.year)))].join(', ')})`;
+      return `${tied.length > 1 ? `Las parejas de españoles con más temporadas juntos${tTxt} son ${botJoinY(tied.map(d))}, con <b>${ny(tied[0])}</b> cada una` : `La pareja de españoles con más temporadas juntos${tTxt} es ${d(r[0])}: <b>${ny(r[0])}</b>`}.${next ? ` Después va ${d(next)}.` : ''} ${caveat}`;
+    }
     if (!seen.length) return team ? `No me consta ninguna pareja de españoles que coincidiera${tTxt}. <div class="bot-sub"><a href="parejas.html">Ver parejas →</a></div>` : null;
     return `Estos españoles han sido <b>compañeros de equipo</b>${tTxt || ' en la NBA'}:<div class="bot-sub">${seen.map(s => `• <b>${s.a.nombre}</b> y <b>${s.b.nombre}</b> — ${[...new Set(s.c.map(x => teamInfo(x.team).label + ' ' + drSeason(x.year)))].join(', ')}`).join('<br>')}</div>`;
   }
 
   // 0.5) CARA A CARA (duelos directos entre españoles)
   {
-    const explicitDuel = /cara a cara|se enfrent|enfrentaron|enfrentamiento|\bduelo|duelos|mano a mano|frente a frente/.test(q);
+    const explicitDuel = /cara a cara|se enfrent|enfrentad|enfrentaron|enfrentamiento|jugado (uno )?contra|\bduelo|duelos|mano a mano|frente a frente/.test(q);
     const vsWord = /\bcontra\b|frente a|\bante\b|quien gan/.test(q);
     const duel2 = players.length >= 2 && (explicitDuel || (vsWord && !stat && !team));
     const duel1 = players.length === 1 && explicitDuel && !stat;
@@ -5861,6 +6170,18 @@ function botAnswer(raw) {
       return `El español con más anillos de la NBA es <b>${top.j.nombre}</b>, con <b>${top.n}</b> (${Object.entries(top.r).map(([y, t]) => `${y}, ${teamInfo(t).name}`).join('; ')}). En total, solo <b>${champs.length}</b> españoles han sido campeones de la NBA, sumando <b>${totAnillos}</b> anillos entre todos. ${botPlayerChip(top.j)}
         <div class="bot-sub">${champs.map(x => `${x.j.nombre}: ${x.n}`).join(' · ')}</div>`;
     }
+    if (!players.length && team) {
+      const w = champs.map(x => ({ j: x.j, ys: Object.entries(x.r).filter(([, t]) => t === team).map(([y]) => y) })).filter(x => x.ys.length);
+      if (!w.length) return `Ningún español ha ganado el anillo con <b>${teamInfo(team).name}</b>.`;
+      return `Con <b>${teamInfo(team).name}</b> ${w.length === 1 ? 'ha ganado el anillo' : 'han ganado el anillo'} ${botJoinY(w.map(x => `<b>${x.j.nombre}</b> (${x.ys.join(' y ')})`))}. ${w.map(x => botPlayerChip(x.j)).join('')}`;
+    }
+    // "¿Cuántos/qué españoles han ganado el anillo?": lista de campeones
+    if (!players.length && !team && champs.length) {
+      const totAnillos = champs.reduce((s, x) => s + x.n, 0);
+      const lista = champs.map(x => `<b>${x.j.nombre}</b> (${x.n}: ${Object.entries(x.r).map(([y, t]) => `${y}, ${teamInfo(t).name}`).join('; ')})`);
+      const txt = lista.length > 1 ? lista.slice(0, -1).join(', ') + ' y ' + lista[lista.length - 1] : lista[0];
+      return `<b>${champs.length}</b> españoles han ganado el anillo de la NBA, con <b>${totAnillos}</b> títulos en total: ${txt}. ${champs.map(x => botPlayerChip(x.j)).join(' ')}`;
+    }
     if (players.length) {
       return players.map(j => {
         const r = botRings(j), n = Object.keys(r).length;
@@ -5874,7 +6195,7 @@ function botAnswer(raw) {
   }
 
   // 2) DINERO / SALARIO
-  if (/dinero|cuanto (ha )?gan|ganad|salario|sueldo|cobr|euros|dolar|\$/.test(q) && !stat) {
+  if (/dinero|cuanto (ha )?gan|ganad|salario|sueldo|cobr|euros|dolar|\$|pagad|\bpago\b|pagaron|\bpaga\b/.test(q) && !stat && !/concurso|anillo|premio|\bmvp\b|all.?star|titulo|campeonato|mates|partidos? ganad/.test(q)) {
     const ranked = botPlayers.filter(j => j.ganancias).sort((a, b) => b.ganancias - a.ganancias);
     const salPend = /pendiente|por cobrar|le queda|falta por cobrar|firmad|por ganar|\bfuturo\b/.test(q);
     const salCob = /cobrad|ha cobrado|\bcobro\b|realmente (ha )?gan|de verdad/.test(q);
@@ -5912,6 +6233,33 @@ function botAnswer(raw) {
         return `<b>${j.nombre}</b> ha cobrado <b>${fmtDinero(cob)}</b> en su carrera NBA.${fut ? ` Le quedan <b>${fmtDinero(fut)}</b> por cobrar de contrato firmado.` : ''} ${botPlayerChip(j)}`;
       }).join('<hr class="bot-hr">');
     }
+    // Franquicias: "¿cuánto pagó Memphis a los españoles?", "¿qué equipo ha pagado más?"
+    const FR = BOT_SAL && Array.isArray(BOT_SAL.franquicias) ? BOT_SAL.franquicias : [];
+    if (!players.length && FR.length && (team || /que (equipo|franquicia)|equipos? que mas|franquicias? que mas/.test(q))) {
+      if (team) {
+        const f = FR.find(x => x.equipo === team);
+        if (!f) return `No me consta que <b>${teamInfo(team).name}</b> haya pagado a ningún español.`;
+        const pos = FR.slice().sort((a, b) => b.pagado - a.pagado).findIndex(x => x.equipo === team) + 1;
+        return `<b>${teamInfo(team).name}</b> ha pagado <b>${fmtDinero(f.pagado)}</b> a españoles (${botJoinY(f.jugadores)}). Es la <b>${pos}ª</b> franquicia que más les ha pagado. <div class="bot-sub"><a href="salarios.html">Ver el reparto por equipos →</a></div>`;
+      }
+      const r = FR.slice().sort((a, b) => asc ? a.pagado - b.pagado : b.pagado - a.pagado);
+      return `La franquicia que ${asc ? 'menos' : 'más'} ha pagado a españoles es <b>${teamInfo(r[0].equipo).name}</b>, con <b>${fmtDinero(r[0].pagado)}</b> (${botJoinY(r[0].jugadores)}). Le siguen ${teamInfo(r[1].equipo).name} (${fmtDinero(r[1].pagado)}) y ${teamInfo(r[2].equipo).name} (${fmtDinero(r[2].pagado)}).${botMore(`<ol class="bot-rank">${r.slice(0, 8).map(x => `<li><span>${teamInfo(x.equipo).name}</span><b>${fmtDinero(x.pagado)}</b></li>`).join('')}</ol>`)}<div class="bot-sub"><a href="salarios.html">Ver el reparto por equipos →</a></div>`;
+    }
+    // Salario con un equipo concreto ("¿cuánto ganó Ricky en Minnesota?") → reparto de data/salarios.json
+    if (team && players.length && BOT_SAL && BOT_SAL.jugadores) {
+      return players.map(j => {
+        const sj = BOT_SAL.jugadores.find(x => botSameName(x.nombre, j.nombre));
+        const v = sj && sj.splits ? sj.splits[team] : null;
+        if (!v) return `No me consta que <b>${j.nombre}</b> cobrara de <b>${teamInfo(team).name}</b>. ${botPlayerChip(j)}`;
+        const pct = sj.total ? Math.round(v / sj.total * 100) : null;
+        return `<b>${j.nombre}</b> cobró <b>${fmtDinero(v)}</b> de <b>${teamInfo(team).name}</b>${pct != null ? `, un ${pct}% de lo que ha ganado en la NBA (${fmtDinero(sj.total)})` : ''}. ${botPlayerChip(j)}<div class="bot-sub"><a href="salarios.html">Ver el reparto por equipos →</a></div>`;
+      }).join('<hr class="bot-hr">');
+    }
+    if (superl && !players.length && (asc || /peor pagad|menos pagad/.test(q))) {
+      const low = ranked.slice().reverse();
+      if (!low.length) return null;
+      return `El español que menos dinero ha ganado en la NBA es <b>${low[0].nombre}</b>, con <b>${fmtDinero(low[0].ganancias)}</b>${low[0].partidos ? '' : ' (no llegó a debutar)'}. Le siguen <b>${low[1].nombre}</b> (${fmtDinero(low[1].ganancias)}) y <b>${low[2].nombre}</b> (${fmtDinero(low[2].ganancias)}). ${botPlayerChip(low[0])}${botMore(`<ol class="bot-rank">${low.slice(0, 5).map(j => `<li><span>${j.nombre}</span><b>${fmtDinero(j.ganancias)}</b></li>`).join('')}</ol>`)}`;
+    }
     if (superl && !players.length) {
       if (!ranked.length) return null;
       const top3 = ranked.slice(0, 3);
@@ -5928,13 +6276,13 @@ function botAnswer(raw) {
   }
 
   // 3) DRAFT
-  if (/draft|drafte|elegid|pick|seleccionad/.test(q) && players.length) {
+  if (/draft|drafte|elegid|eligio|eligieron|escogio|escogid|pick|seleccionad/.test(q) && players.length) {
     return players.map(j => {
       const deb = (j.primer_partido && j.primer_partido.fecha) ? ` Debutó en la NBA el <b>${j.primer_partido.fecha}</b>.` : '';
       if (!j.draft) return `<b>${j.nombre}</b> <b>no fue drafteado</b>: llegó a la NBA como agente libre no seleccionado.${deb} ${botPlayerChip(j)}`;
       const ronda = j.draft_pick ? (j.draft_pick <= 30 ? ' en primera ronda' : ' en segunda ronda') : '';
-      const notas = j.draft_notas ? ` ${j.draft_notas}.` : '';
-      return `A <b>${j.nombre}</b> lo eligió <b>${j.draft_equipo ? teamInfo(j.draft_equipo).name : '—'}</b> con el <b>número ${j.draft_pick || '?'}</b> del <b>draft de ${j.draft_anio || '?'}</b>${ronda}.${notas}${deb} ${botPlayerChip(j)}`;
+      const notas = j.draft_notas ? ` ${String(j.draft_notas).replace(/\.\s*$/, '')}.` : '';
+      return `A <b>${j.nombre}</b> lo eligió <b>${j.draft_equipo ? botTeamNameAt(j.draft_equipo, j.draft_anio) : '—'}</b> con el <b>número ${j.draft_pick || '?'}</b> del <b>draft de ${j.draft_anio || '?'}</b>${ronda}.${notas}${deb} ${botPlayerChip(j)}`;
     }).join('<hr class="bot-hr">');
   }
 
@@ -5945,7 +6293,7 @@ function botAnswer(raw) {
       if (!p || !p.fecha) return `No tengo la fecha de debut de <b>${j.nombre}</b>. ${botPlayerChip(j)}`;
       const edadN = parseInt(p.edad, 10);
       const edad = edadN ? `, con <b>${edadN} años</b>,` : '';
-      const rival = p.rival ? ` frente a ${p.rival}` : '';
+      const rival = p.rival ? ` frente a ${teamInfo(p.rival).name}` : '';
       const plz = (n, s, pl) => `${n} ${n === 1 ? s : pl}`;
       const linea = [p.pts != null ? plz(p.pts, 'punto', 'puntos') : null, p.rbd != null ? plz(p.rbd, 'rebote', 'rebotes') : null, p.ast != null ? plz(p.ast, 'asistencia', 'asistencias') : null].filter(Boolean);
       const stats = linea.length ? ` En su estreno firmó <b>${linea.join(', ')}</b>${p.min ? ` en ${p.min} minutos` : ''}.` : '';
@@ -5956,6 +6304,41 @@ function botAnswer(raw) {
   // E1) PREMIO CONCRETO (All-Star, All-NBA, ROY, DPOY, MVP…): conteo por jugador y ranking por tipo
   {
     const aw = BOT_AWARDS.find(a => a.re.test(q));
+    if (aw && aw.tipo === 'MVP (votos)') {
+      const votos = [];
+      botPlayers.forEach(j => botAwards(j, aw.tipo).forEach(a => votos.push({ j, a })));
+      const vNota = a => String(a.notas || 'con votos').toLowerCase().replace(/\s*\((\d+) votos?\)/, ', $1 votos');
+      const vt = x => `<b>${x.j.nombre}</b> (${vNota(x.a)}, en ${drSeason(x.a.year)})`;
+      const base = `Ningún español ha ganado el <b>MVP</b>.${votos.length ? ` ${votos.length === 1 ? 'El único que ha recibido votos es' : 'Han recibido votos'} ${botJoinY(votos.map(vt))}.` : ''}`;
+      if (players.length) {
+        return players.map(j => {
+          const mine = votos.filter(x => x.j.id === j.id);
+          if (mine.length) return `<b>${j.nombre}</b> no ganó el MVP, pero recibió votos: quedó ${botJoinY(mine.map(x => `${vNota(x.a)}, en ${drSeason(x.a.year)}`))}. Es el único español con votos para el MVP. ${botPlayerChip(j)}`;
+          return `<b>${j.nombre}</b> no ha ganado el MVP ni ha recibido votos. ${base} ${botPlayerChip(j)}`;
+        }).join('<hr class="bot-hr">');
+      }
+      return `${base}${votos[0] ? ` ${botPlayerChip(votos[0].j)}` : ''}`;
+    }
+    if (aw && aw.tipo === 'All Star – Concursos') {
+      const K = /mates|\bmate\b|dunk/.test(q) ? { re: /dunk/i, n: 'el concurso de mates' }
+        : /triple|three/.test(q) ? { re: /three|3/i, n: 'el concurso de triples' }
+        : /habilidad|skills/.test(q) ? { re: /skills/i, n: 'el concurso de habilidades' }
+        : /tiro|shooting/.test(q) ? { re: /shooting/i, n: 'el Shooting Challenge' }
+        : { re: null, n: 'los concursos del All-Star' };
+      let rows = [];
+      botPlayers.forEach(j => botAwards(j, aw.tipo).forEach(a => { if (!K.re || K.re.test(a.notas || '')) rows.push({ j, a }); }));
+      if (players.length) rows = rows.filter(r => players.some(p => p.id === r.j.id));
+      rows.sort((x, y) => (x.a.year || 0) - (y.a.year || 0));
+      const who = players.length ? `<b>${players.map(p => p.nombre).join('</b> y <b>')}</b>` : null;
+      if (!rows.length) return who ? `No me consta que ${who} haya participado en ${K.n}.` : `No me consta ningún español en ${K.n}.`;
+      const won = rows.filter(r => /\(1\)|campe|ganador/i.test(r.a.notas || ''));
+      const ev = r => K.re ? `${r.a.year}` : `${String(r.a.notas || '').replace(/\s*\(\d+\)\s*$/, '')}, ${r.a.year}`;
+      const byP = [];
+      rows.forEach(r => { let x = byP.find(b => b.j.id === r.j.id); if (!x) byP.push(x = { j: r.j, ev: [] }); x.ev.push(ev(r)); });
+      const lista = botJoinY(byP.map(b => `<b>${b.j.nombre}</b> (${b.ev.join(', ')})`));
+      const lead = /gan/.test(q) ? (won.length ? `Lo ha ganado ${botJoinY(won.map(r => `<b>${r.j.nombre}</b> (${r.a.year})`))}. ` : `Ningún español ha ganado ${K.n}. `) : '';
+      return `${lead}${byP.length === 1 && !players.length ? 'Ha participado' : (players.length ? 'Participó' : 'Han participado')} ${players.length ? `en ${K.n}: ${lista}` : `${lista}`}. ${byP.map(b => botPlayerChip(b.j)).join('')}<div class="bot-sub"><a href="premios.html">Ver premios →</a></div>`;
+    }
     if (aw) {
       const held = botPlayers.map(j => ({ j, list: botAwards(j, aw.tipo) })).filter(x => x.list.length);
       if (players.length) {
@@ -5964,19 +6347,32 @@ function botAnswer(raw) {
           if (!list.length) return `No me consta que <b>${j.nombre}</b> haya sido <b>${aw.label}</b>. ${botPlayerChip(j)}`;
           const years = list.map(a => a.year).filter(Boolean).sort((p, r) => p - r);
           const ref = held.slice().sort((p, r) => r.list.length - p.list.length);
-          const pos = ref.findIndex(x => x.j.id === j.id) + 1;
-          const liderTxt = (pos === 1 && (ref.length < 2 || list.length > ref[1].list.length)) ? ` Es el español con <b>más ${aw.label}</b>.` : (pos ? ` Es el <b>${pos}º</b> español con más ${aw.label}.` : '');
+          const pos = ref.filter(x => x.list.length > list.length).length + 1;
+          const emp = ref.filter(x => x.list.length === list.length && x.j.id !== j.id).map(x => x.j.nombre);
+          const liderTxt = ref.length === 1 ? ` Es el <b>único</b> español que lo ha sido.`
+            : pos === 1 ? (emp.length ? ` Comparte el récord español con ${botJoinY(emp)}.` : ` Es el español con <b>más ${aw.label}</b>.`)
+            : ` Es el <b>${pos}º</b> español con más ${aw.label}${emp.length ? `, empatado con ${botJoinY(emp)}` : ''}.`;
           const yrTxt = years.length ? ` (${years.map(drSeason).join(', ')})` : '';
           return `<b>${j.nombre}</b> fue <b>${aw.label}</b> <b>${list.length}</b> ${list.length === 1 ? 'vez' : 'veces'}${yrTxt}.${liderTxt} ${botPlayerChip(j)}`;
         }).join('<hr class="bot-hr">');
       }
       if (!held.length) return `No me consta ningún español que haya sido <b>${aw.label}</b>.`;
       const ranked = held.slice().sort((p, r) => r.list.length - p.list.length);
+      if (/\b(primer|primero)\b/.test(q)) {
+        const firsts = held.map(x => ({ j: x.j, y: Math.min(...x.list.map(a => a.year || 9999)) })).sort((a, b) => a.y - b.y);
+        const f = firsts[0];
+        return `El primer español ${aw.tipo === 'All Star' ? 'en ir al All-Star' : `en ser ${aw.label}`} fue <b>${f.j.nombre}</b>, en ${drSeason(f.y)}.${firsts[1] ? ` Después llegó <b>${firsts[1].j.nombre}</b> (${drSeason(firsts[1].y)}).` : ''} ${botPlayerChip(f.j)}`;
+      }
+      if (/cuantos|cuantas/.test(q) && /espanoles|jugadores/.test(q)) {
+        return `<b>${held.length}</b> español${held.length > 1 ? 'es han' : ' ha'} sido <b>${aw.label}</b>: ${botJoinY(ranked.map(x => `<b>${x.j.nombre}</b> (${x.list.length})`))}. ${ranked.map(x => botPlayerChip(x.j)).join('')}`;
+      }
       if (['ROY', 'DPOY'].includes(aw.tipo) || ranked.every(x => x.list.length === 1)) {
         const quienes = ranked.map(x => `<b>${x.j.nombre}</b>${x.list[0] && x.list[0].year ? ` (${drSeason(x.list[0].year)})` : ''}`);
         return `${ranked.length === 1 ? 'El único español que ha sido' : 'Los españoles que han sido'} <b>${aw.label}</b>: ${quienes.join(', ')}. ${botPlayerChip(ranked[0].j)}`;
       }
-      const top = ranked[0], second = ranked[1];
+      const top = ranked[0];
+      const { tied: awT, next: second } = botTies(ranked, x => String(x.list.length));
+      if (awT.length > 1) return `Los españoles con más <b>${aw.label}</b> son ${botJoinY(awT.map(x => `<b>${x.j.nombre}</b>`))}, con <b>${top.list.length}</b> cada uno.${second ? ` Les sigue <b>${second.j.nombre}</b> (${second.list.length}).` : ''} ${botMore(`<ol class="bot-rank">${ranked.map(x => `<li><span>${x.j.nombre}</span><b>${x.list.length}</b></li>`).join('')}</ol>`)}`;
       const cola = second ? ` Le sigue <b>${second.j.nombre}</b> (${second.list.length}).` : '';
       return `El español con más <b>${aw.label}</b> es <b>${top.j.nombre}</b>, con <b>${top.list.length}</b>.${cola} ${botPlayerChip(top.j)}${botMore(`<ol class="bot-rank">${ranked.map(x => `<li><span>${x.j.nombre}</span><b>${x.list.length}</b></li>`).join('')}</ol>`)}`;
     }
@@ -5991,15 +6387,21 @@ function botAnswer(raw) {
         const v = j.game_highs ? j.game_highs[key] : null;
         if (v == null) return `No tengo el máximo de <b>${stat.label}</b> en un partido de <b>${j.nombre}</b>. ${botPlayerChip(j)}`;
         const ref = ghList.slice().sort((a, b) => b.v - a.v);
-        const pos = ref.findIndex(x => x.j.id === j.id) + 1;
-        const posTxt = pos === 1 ? ' Es el <b>mejor registro</b> de un español.' : (pos ? ` Es el <b>${pos}º</b> mejor registro de un español.` : '');
+        const pos = ref.filter(x => x.v > v).length + 1;
+        const emp = ref.filter(x => x.v === v && x.j.id !== j.id).map(x => x.j.nombre);
+        const posTxt = pos === 1
+          ? (emp.length ? ` Es el <b>mejor registro</b> de un español, compartido con ${botJoinY(emp)}.` : ' Es el <b>mejor registro</b> de un español.')
+          : ` Es el <b>${pos}º</b> mejor registro de un español${emp.length ? `, empatado con ${botJoinY(emp)}` : ''}.`;
         return `El máximo de <b>${j.nombre}</b> en un partido NBA es de <b>${fmtEnt(v)} ${stat.label}</b>.${posTxt} ${botPlayerChip(j)}`;
       }).join('<hr class="bot-hr">');
     }
     if (!ghList.length) return null;
     const ranked = ghList.sort((a, b) => asc ? a.v - b.v : b.v - a.v).slice(0, 5);
-    const top = ranked[0], second = ranked[1];
-    return `El récord de un español en <b>${stat.label}</b> en un solo partido lo tiene <b>${top.j.nombre}</b>, con <b>${fmtEnt(top.v)}</b>${second ? `, por delante de <b>${second.j.nombre}</b> (${fmtEnt(second.v)})` : ''}. ${botPlayerChip(top.j)}${botMore(`<ol class="bot-rank">${ranked.map(x => `<li><span>${x.j.nombre}</span><b>${fmtEnt(x.v)}</b></li>`).join('')}</ol>`)}`;
+    const top = ranked[0];
+    const { tied, next: second } = botTies(ranked, x => fmtEnt(x.v));
+    const sigTxt = second ? `, por delante de <b>${second.j.nombre}</b> (${fmtEnt(second.v)})` : '';
+    if (tied.length > 1) return `El récord de un español en <b>${stat.label}</b> en un solo partido es de <b>${fmtEnt(top.v)}</b>, y lo comparten ${botJoinY(tied.map(x => `<b>${x.j.nombre}</b>`))}${sigTxt}. ${tied.map(x => botPlayerChip(x.j)).join(' ')}${botMore(`<ol class="bot-rank">${ranked.map(x => `<li><span>${x.j.nombre}</span><b>${fmtEnt(x.v)}</b></li>`).join('')}</ol>`)}`;
+    return `El récord de un español en <b>${stat.label}</b> en un solo partido lo tiene <b>${top.j.nombre}</b>, con <b>${fmtEnt(top.v)}</b>${sigTxt}. ${botPlayerChip(top.j)}${botMore(`<ol class="bot-rank">${ranked.map(x => `<li><span>${x.j.nombre}</span><b>${fmtEnt(x.v)}</b></li>`).join('')}</ol>`)}`;
   }
 
   // E3) DORSALES
@@ -6017,8 +6419,21 @@ function botAnswer(raw) {
       }
       if (players.length) {
         return players.map(j => {
-          const mine = botExtra.dorsales.filter(d => botSameName(d.jugador, j.nombre));
+          let mine = botExtra.dorsales.filter(d => botSameName(d.jugador, j.nombre));
           if (!mine.length) return `No tengo el dorsal de <b>${j.nombre}</b>. ${botPlayerChip(j)}`;
+          if (team) {
+            const mt = mine.filter(d => d.team === team);
+            if (!mt.length) return `No me consta que <b>${j.nombre}</b> jugara en <b>${teamInfo(team).name}</b>. ${botPlayerChip(j)}`;
+            return `Con <b>${teamInfo(team).name}</b>, <b>${j.nombre}</b> llevó el dorsal ${botJoinY([...new Set(mt.map(d => d.numero))].map(n => `<b>${n}</b>`))}. ${botPlayerChip(j)}`;
+          }
+          if (/\b(lleva|usa|luce|viste|porta|gasta)\b|dorsal actual|ahora|actualmente/.test(q)) {
+            const cur = mine.filter(d => d.hasta == null);
+            if (cur.length) {
+              const d = cur[cur.length - 1];
+              const prev = mine.filter(x => x !== d);
+              return `<b>${j.nombre}</b> lleva el dorsal <b>${d.numero}</b> en <b>${teamInfo(d.team).name}</b>.${prev.length ? ` Antes llevó el ${botJoinY([...new Set(prev.map(x => `${x.numero} (${teamInfo(x.team).name})`))])}.` : ''} ${botPlayerChip(j)}`;
+            }
+          }
           const byNum = {};
           mine.forEach(d => { (byNum[d.numero] = byNum[d.numero] || []).push(d.team); });
           const nums = Object.keys(byNum).map(n => +n).sort((a, b) => a - b);
@@ -6044,12 +6459,25 @@ function botAnswer(raw) {
         { re: /extension|extendi/, tipo: 'Extensión', label: 'con extensión', noun: 'extensiones' },
       ];
       const trx = TRX.find(t => t.re.test(q));
+      if (!players.length && /ultim|mas reciente|reciente/.test(q)) {
+        let rows = trx ? T.filter(r => r.tipo === trx.tipo) : (/fichaj|ficho|ficharon/.test(q) ? T.filter(r => /Agente libre|Traspasado|Renovación|Extensión|Firma/.test(r.tipo)) : T.slice());
+        rows = rows.filter(r => botDateNum(r.fecha)).sort((a, b) => botDateNum(b.fecha) - botDateNum(a.fecha));
+        if (rows.length) {
+          const r = rows[0], n = botDateNum(r.fecha);
+          const f = `${n % 100} de ${BOT_MESES_TXT[Math.floor(n / 100) % 100]} de ${Math.floor(n / 10000)}`;
+          const eq = r.tipo === 'Traspasado' ? ` de ${r.equipo1} a ${r.equipo2}` : (r.equipo1 ? ` (${r.equipo1})` : '');
+          const pj = botPlayers.find(j => botSameName(j.nombre, r.jugador));
+          return `El movimiento más reciente de un español es de <b>${r.jugador}</b>, el ${f}: <b>${r.tipo.toLowerCase()}</b>${eq}. ${pj ? botPlayerChip(pj) : ''}<div class="bot-sub"><a href="transacciones.html">Ver todas las transacciones →</a></div>`;
+        }
+      }
       if (superl && !players.length && trx) {
         const c = {};
         T.filter(r => r.tipo === trx.tipo).forEach(r => { c[r.jugador] = (c[r.jugador] || 0) + 1; });
         const ranked = Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 5);
         if (!ranked.length) return `No tengo movimientos de tipo <b>${trx.label}</b> de españoles.`;
-        const [n0, v0] = ranked[0], nx = ranked[1];
+        const [n0, v0] = ranked[0];
+        const { tied, next: nx } = botTies(ranked, r => r[1]);
+        if (tied.length > 1) return `Los españoles con más <b>${trx.noun}</b> son ${botJoinY(tied.map(r => `<b>${r[0]}</b>`))}, con <b>${v0}</b> cada uno${nx ? `. Les sigue <b>${nx[0]}</b> (${nx[1]})` : ''}.${botMore(`<ol class="bot-rank">${ranked.map(([n, v]) => `<li><span>${n}</span><b>${v}</b></li>`).join('')}</ol>`)}`;
         return `El español con más <b>${trx.noun}</b> es <b>${n0}</b> (${v0})${nx ? `, seguido de <b>${nx[0]}</b> (${nx[1]})` : ''}.${botMore(`<ol class="bot-rank">${ranked.map(([n, v]) => `<li><span>${n}</span><b>${v}</b></li>`).join('')}</ol>`)}`;
       }
       if (trx && !players.length) {
@@ -6063,8 +6491,20 @@ function botAnswer(raw) {
           if (!mine.length) return `No tengo movimientos de mercado de <b>${j.nombre}</b>. ${botPlayerChip(j)}`;
           const byType = {};
           mine.forEach(r => { byType[r.tipo] = (byType[r.tipo] || 0) + 1; });
-          const resumen = Object.entries(byType).sort((a, b) => b[1] - a[1]).map(([t, n]) => `${n} ${t.toLowerCase()}`).join(', ');
+          const resumen = Object.entries(byType).sort((a, b) => b[1] - a[1]).map(([t, n]) => `${t.toLowerCase()}: ${n}`).join(', ');
           const last = mine[0], dest = last.equipo2 || last.equipo1;
+          if (trx && (/cuando|fecha|que dia/.test(q) || team)) {
+            let rs = mine.filter(r => r.tipo === trx.tipo);
+            if (team) { const tn = botNorm(teamInfo(team).name); const f = rs.filter(r => botNorm(r.equipo2 || r.equipo1).includes(tn) || botNorm(r.equipo1).includes(tn)); if (f.length) rs = f; }
+            if (!rs.length) return `No me consta que <b>${j.nombre}</b> haya sido ${trx.label}${team ? ` con ${teamInfo(team).name}` : ''}. ${botPlayerChip(j)}`;
+            const fd = r => { const n = botDateNum(r.fecha); return n ? `${n % 100} de ${BOT_MESES_TXT[Math.floor(n / 100) % 100]} de ${Math.floor(n / 10000)}` : r.fecha; };
+            return rs.map(r => `<b>${j.nombre}</b> fue ${trx.label} el <b>${fd(r)}</b>${r.tipo === 'Traspasado' && r.equipo2 ? `, de ${r.equipo1} a ${r.equipo2}` : (r.equipo1 ? ` (${r.equipo1})` : '')}${r.otros ? `, en una operación con ${r.otros}` : ''}.`).join(' ') + ` ${botPlayerChip(j)}`;
+          }
+          if (trx) {
+            const n = byType[trx.tipo] || 0;
+            const lead = n ? `<b>${j.nombre}</b> fue ${trx.label} <b>${n}</b> ${n === 1 ? 'vez' : 'veces'} en la NBA.` : `No me consta que <b>${j.nombre}</b> haya sido ${trx.label} en la NBA.`;
+            return `${lead} En total registra ${mine.length} movimiento${mine.length === 1 ? '' : 's'} (${resumen}). ${botPlayerChip(j)}`;
+          }
           return `<b>${j.nombre}</b> registra <b>${mine.length}</b> movimiento${mine.length === 1 ? '' : 's'} en la NBA (${resumen}). El más reciente: <b>${last.tipo}</b>${dest ? ` — ${dest}` : ''} (${last.fecha}). ${botPlayerChip(j)}`;
         }).join('<hr class="bot-hr">');
       }
@@ -6074,9 +6514,22 @@ function botAnswer(raw) {
   // E5) EFEMÉRIDES
   {
     const gameWinner = /game ?winner|canasta ganadora|tiro ganador|sobre la bocina/.test(q);
-    const efeWord = gameWinner || /efemerid|un dia como hoy|tal dia como hoy|dia como hoy|on this day|\bhitos?\b|que paso (un|el) /.test(q);
+    const qd = botQDate(q);
+    const hoyQ = /dia como hoy|tal dia como hoy|on this day/.test(q);
+    const efeWord = gameWinner || /efemerid|un dia como hoy|tal dia como hoy|dia como hoy|on this day|\bhitos?\b|que paso (un|el) /.test(q) || (qd && /que (paso|ocurrio|hizo|hicieron|sucedio)|que hay/.test(q));
     if (efeWord && botExtra.efemerides.length) {
       const E = botExtra.efemerides;
+      const today = new Date();
+      const [dd, mm] = qd || [today.getDate(), today.getMonth() + 1];
+      const diaTxt = qd ? `el ${dd} de ${BOT_MESES_TXT[mm]}` : 'un día como hoy';
+      const sameDay = e => { const p = botEfeMD(e.fecha); return p && p[0] === dd && p[1] === mm; };
+      if (players.length && (qd || hoyQ) && !gameWinner) {
+        return players.map(j => {
+          const mine = E.filter(e => botSameName(e.jugador, j.nombre) && sameDay(e));
+          if (!mine.length) return `No tengo ningún hito de <b>${j.nombre}</b> ${qd ? diaTxt : 'para un día como hoy'} (${dd} de ${BOT_MESES_TXT[mm]}). ${botPlayerChip(j)}<div class="bot-sub"><a href="efemerides.html">Ver efemérides →</a></div>`;
+          return `${qd ? `El ${dd} de ${BOT_MESES_TXT[mm]}` : 'Un día como hoy'}, <b>${j.nombre}</b>: <ul class="bot-list">${mine.map(e => `<li><b>${e.fecha}</b> — ${e.hito}</li>`).join('')}</ul> ${botPlayerChip(j)}`;
+        }).join('<hr class="bot-hr">');
+      }
       if (players.length) {
         return players.map(j => {
           let mine = E.filter(e => botSameName(e.jugador, j.nombre));
@@ -6091,9 +6544,9 @@ function botAnswer(raw) {
         if (!gw.length) return `No tengo canastas ganadoras registradas.`;
         return `Canastas ganadoras de españoles en la NBA: <ul class="bot-list">${gw.slice(0, 6).map(e => `<li><b>${e.jugador}</b> · ${e.fecha} — ${e.hito}</li>`).join('')}</ul><div class="bot-sub"><a href="efemerides.html">Ver todas →</a></div>`;
       }
-      const today = new Date(), hits = E.filter(e => { const p = botEfeMD(e.fecha); return p && p[0] === today.getDate() && p[1] === today.getMonth() + 1; });
-      if (!hits.length) return `No tengo ninguna efeméride de españoles para un día como hoy. <div class="bot-sub"><a href="efemerides.html">Ver todas las efemérides →</a></div>`;
-      return `Un día como hoy en la historia de los españoles en la NBA: <ul class="bot-list">${hits.slice(0, 6).map(e => `<li><b>${e.jugador}</b> — ${e.hito}</li>`).join('')}</ul><div class="bot-sub"><a href="efemerides.html">Ver efemérides →</a></div>`;
+      const hits = E.filter(sameDay);
+      if (!hits.length) return `No tengo ninguna efeméride de españoles para ${qd ? diaTxt : 'un día como hoy'}. <div class="bot-sub"><a href="efemerides.html">Ver todas las efemérides →</a></div>`;
+      return `${qd ? `El ${dd} de ${BOT_MESES_TXT[mm]}` : 'Un día como hoy'} en la historia de los españoles en la NBA: <ul class="bot-list">${hits.slice(0, 6).map(e => `<li><b>${e.jugador}</b> — ${e.hito}</li>`).join('')}</ul><div class="bot-sub"><a href="efemerides.html">Ver efemérides →</a></div>`;
     }
   }
 
@@ -6144,11 +6597,12 @@ function botAnswer(raw) {
       }).join('<hr class="bot-hr">');
     }
     if ((youngQ || oldQ) && !players.length) {
-      const withAge = botPlayers.map(j => ({ j, a: botAge(j) })).filter(x => x.a != null);
+      const actQ = /en activo|activos|ahora|actual|hoy en dia|en la nba hoy|esta temporada/.test(q);
+      const withAge = botPlayers.filter(j => !BOT_FALLECIDOS[j.id] && (!actQ || botCurTeam(j, curYear))).map(j => ({ j, a: botAge(j) })).filter(x => x.a != null);
       if (withAge.length) {
         withAge.sort((x, y) => youngQ ? x.a - y.a : y.a - x.a);
         const top = withAge[0];
-        return `El español <b>${youngQ ? 'más joven' : 'más veterano'}</b> (de los que tengo fecha de nacimiento) es <b>${top.j.nombre}</b>, con <b>${top.a} años</b>. ${botPlayerChip(top.j)}${botMore(`<ol class="bot-rank">${withAge.slice(0, 5).map(x => `<li><span>${x.j.nombre}</span><b>${x.a} años</b></li>`).join('')}</ol>`)}`;
+        return `El español <b>${youngQ ? 'más joven' : 'más veterano'}</b>${actQ ? ' en activo' : ''} (de los que tengo fecha de nacimiento) es <b>${top.j.nombre}</b>, con <b>${top.a} años</b>. ${botPlayerChip(top.j)}${botMore(`<ol class="bot-rank">${withAge.slice(0, 5).map(x => `<li><span>${x.j.nombre}</span><b>${x.a} años</b></li>`).join('')}</ol>`)}`;
       }
     }
   }
@@ -6169,8 +6623,17 @@ function botAnswer(raw) {
       if (!who.length) return `No me consta ningún español en la Summer League de <b>${teamInfo(team).name}</b>.`;
       return `Españoles que han jugado la Summer League con <b>${teamInfo(team).name}</b>: <b>${who.join('</b>, <b>')}</b>. <div class="bot-sub"><a href="summer-league.html">Ver Summer League →</a></div>`;
     }
+    const ym = q.match(/\b(19[89]\d|20[0-3]\d)\b/);
+    if (ym) {
+      const y = +ym[1];
+      const rows = SL.filter(s => +s.year === y);
+      if (!rows.length) return `No me consta ningún español en la Summer League de ${y}. <div class="bot-sub"><a href="summer-league.html">Ver Summer League →</a></div>`;
+      const who = [];
+      rows.forEach(s => { if (!who.some(w => botSameName(w.n, s.jugador))) who.push({ n: s.jugador, e: s.equipo }); });
+      return `En la Summer League de ${y} ${who.length === 1 ? 'jugó 1 español' : `jugaron <b>${who.length}</b> españoles`}: ${botJoinY(who.map(w => `<b>${w.n}</b>${w.e ? ` (${teamInfo(w.e).name})` : ''}`))}. <div class="bot-sub"><a href="summer-league.html">Ver Summer League →</a></div>`;
+    }
     const all = [...new Set(SL.map(s => s.jugador))];
-    return `<b>${all.length}</b> españoles han disputado la Summer League de la NBA. <div class="bot-sub"><a href="summer-league.html">Ver el listado completo →</a></div>`;
+    return `<b>${all.length}</b> españoles han disputado la Summer League de la NBA.${botMore(`<ul class="bot-list">${all.map(n => `<li>${n}</li>`).join('')}</ul>`)}<div class="bot-sub"><a href="summer-league.html">Ver el listado completo →</a></div>`;
   }
 
   // 4.5) TEMPORALES: preguntas sobre una temporada concreta (año detectado)
@@ -6203,9 +6666,11 @@ function botAnswer(raw) {
       }).filter(Boolean).sort((a, b) => asc ? a.v - b.v : b.v - a.v).slice(0, 5);
       if (!rows.length) return `No tengo datos de <b>${stat.label}</b> de españoles en la temporada <b>${drSeason(year)}</b>.`;
       const fmtV = v => stat.kind === 'pct' ? fmtPct(v) : ((pgMode && stat.kind === 'num') ? fmtDec1(v) : fmtEnt(v));
-      const top = rows[0], second = rows[1];
+      const top = rows[0];
+      const { tied, next: second } = botTies(rows, x => fmtV(x.v));
       const modo = pgMode && stat.kind === 'num' ? ' por partido' : '';
-      return `En la temporada <b>${drSeason(year)}</b>, el español con ${asc ? 'menos' : 'más'} <b>${stat.label}</b>${modo} fue <b>${top.j.nombre}</b>, con <b>${fmtV(top.v)}</b>${second ? `, por delante de <b>${second.j.nombre}</b> (${fmtV(second.v)})` : ''}. ${botPlayerChip(top.j)}${botMore(`<ol class="bot-rank">${rows.map(x => `<li><span>${x.j.nombre}</span><b>${fmtV(x.v)}</b></li>`).join('')}</ol>`)}`;
+      const quien = tied.length > 1 ? `fueron ${botJoinY(tied.map(x => `<b>${x.j.nombre}</b>`))}, empatados` : `fue <b>${top.j.nombre}</b>,`;
+      return `En la temporada <b>${drSeason(year)}</b>, el español con ${asc ? 'menos' : 'más'} <b>${stat.label}</b>${modo} ${quien} con <b>${fmtV(top.v)}</b>${second ? `, por delante de <b>${second.j.nombre}</b> (${fmtV(second.v)})` : ''}. ${botPlayerChip(top.j)}${botMore(`<ol class="bot-rank">${rows.map(x => `<li><span>${x.j.nombre}</span><b>${fmtV(x.v)}</b></li>`).join('')}</ol>`)}`;
     }
 
     // Jugador + año
@@ -6279,8 +6744,10 @@ function botAnswer(raw) {
     }).filter(Boolean).sort((x, y) => asc ? x.v - y.v : y.v - x.v).slice(0, 5);
     if (!rows.length) return `No me consta ningún español que haya jugado${dimTxt} con <b>${tname}</b> para eso.`;
     const fmtV = v => stat.kind === 'pct' ? fmtPct(v) : (pgMode ? fmtDec1(v) : fmtEnt(v));
-    const top = rows[0], second = rows[1];
-    return `Con <b>${tname}</b>${dimTxt}, el español con ${asc ? 'menos' : 'más'} <b>${stat.label}</b>${pgMode ? ' por partido' : ''} es <b>${top.j.nombre}</b>, con <b>${fmtV(top.v)}</b>${second ? `, por delante de <b>${second.j.nombre}</b> (${fmtV(second.v)})` : ''}. ${botPlayerChip(top.j)}${botMore(`<ol class="bot-rank">${rows.map(x => `<li><span>${x.j.nombre}</span><b>${fmtV(x.v)}</b></li>`).join('')}</ol>`)}`;
+    const top = rows[0];
+    const { tied, next: second } = botTies(rows, x => fmtV(x.v));
+    const quien = tied.length > 1 ? `son ${botJoinY(tied.map(x => `<b>${x.j.nombre}</b>`))}, empatados` : `es <b>${top.j.nombre}</b>,`;
+    return `Con <b>${tname}</b>${dimTxt}, el español con ${asc ? 'menos' : 'más'} <b>${stat.label}</b>${pgMode ? ' por partido' : ''} ${quien} con <b>${fmtV(top.v)}</b>${second ? `, por delante de <b>${second.j.nombre}</b> (${fmtV(second.v)})` : ''}. ${botPlayerChip(top.j)}${botMore(`<ol class="bot-rank">${rows.map(x => `<li><span>${x.j.nombre}</span><b>${fmtV(x.v)}</b></li>`).join('')}</ol>`)}`;
   }
 
   // 5) EQUIPOS DE UN JUGADOR
@@ -6298,6 +6765,36 @@ function botAnswer(raw) {
   // 6) COMPARACIÓN (dos jugadores)
   if (players.length === 2 && (/vs|versus|compar|contra|\bo\b/.test(q) || stat)) {
     const [a, b] = players;
+    // Con una estadística concreta ("Ricky vs Calderón en asistencias", "¿quién tiene más puntos, Ibaka o Marc?"):
+    // comparación centrada en ella; totales por defecto, por partido si se pide o si es un porcentaje
+    if (stat && stat.kind !== 'pct' && /entre (los|las) dos|entre ambos|sumaron|sumados|suman entre|en total entre|entre los hermanos/.test(q)) {
+      const srcS = j => dim === 'po' ? (j.playoffs_totales || {}) : j;
+      const vt = j => stat.total === '_temporadas' ? j._temporadas : srcS(j)[stat.total];
+      if (vt(a) != null && vt(b) != null) return `Entre los dos suman <b>${fmtEnt(vt(a) + vt(b))} ${stat.label}</b>${dimTxt}: ${fmtEnt(vt(a))} de <b>${a.nombre}</b> y ${fmtEnt(vt(b))} de <b>${b.nombre}</b>. ${botPlayerChip(a)}${botPlayerChip(b)}`;
+    }
+    if (stat) {
+      const srcOf = j => dim === 'po' ? (j.playoffs_totales || {}) : j;
+      const valT = j => stat.total === '_temporadas' ? (dim === 'po' ? cmpPoSeasons(j) : j._temporadas) : srcOf(j)[stat.total];
+      const valP = j => stat.kind === 'num' ? srcOf(j)[stat.pg] : null;
+      const games = j => srcOf(j).partidos || 0;
+      const usePg = stat.kind === 'pct' || (stat.kind === 'num' && /por partido|de media|promedi|media/.test(q));
+      const v = j => usePg ? (stat.kind === 'pct' ? valT(j) : valP(j)) : valT(j);
+      const fmtV = (j, pg) => stat.kind === 'pct' ? fmtPct(valT(j)) : (pg ? fmtDec1(valP(j)) : fmtEnt(valT(j)));
+      const va = v(a), vb = v(b);
+      if (va != null && vb != null) {
+        const lbl = stat.kind === 'pct' ? stat.label : `${stat.label}${usePg ? ' por partido' : ''}`;
+        const [w, l] = va >= vb ? [a, b] : [b, a];
+        const head = va === vb
+          ? `<b>${a.nombre}</b> y <b>${b.nombre}</b> están empatados en ${lbl}${dimTxt}: <b>${usePg ? fmtV(a, true) : fmtV(a, false)}</b>.`
+          : `En ${lbl}${dimTxt}, <b>${w.nombre}</b> supera a <b>${l.nombre}</b>: <b>${usePg ? fmtV(w, true) : fmtV(w, false)}</b> frente a <b>${usePg ? fmtV(l, true) : fmtV(l, false)}</b>.`;
+        const gm = j => ` en ${fmtEnt(games(j))} partidos`;
+        const extra = stat.kind === 'num'
+          ? (usePg ? ` En total, ${a.nombre} suma ${fmtV(a, false)}${gm(a)} y ${b.nombre} ${fmtV(b, false)}${gm(b)}.`
+                   : ` Por partido, ${a.nombre} promedia ${fmtV(a, true)}${gm(a)} y ${b.nombre} ${fmtV(b, true)}${gm(b)}.`)
+          : (stat.kind === 'pct' ? ` ${a.nombre} lo logra${gm(a)} y ${b.nombre}${gm(b)}.` : '');
+        return `${head}${extra} ${botPlayerChip(a)} ${botPlayerChip(b)}<div class="bot-sub"><a href="comparador.html?a=${encodeURIComponent(a.id)}&b=${encodeURIComponent(b.id)}">Ver comparación completa →</a></div>`;
+      }
+    }
     let winA = 0, winB = 0;
     const rows = [['Puntos', 'pts_g'], ['Rebotes', 'rbd_g'], ['Asistencias', 'ast_g']].map(([l, k]) => {
       const va = a[k], vb = b[k];
@@ -6328,6 +6825,12 @@ function botAnswer(raw) {
       const tj = top.j, tot = (dim === 'po' ? (tj.playoffs_totales || {}) : tj)[stat.total], g = (dim === 'po' ? (tj.playoffs_totales || {}).partidos : tj.partidos);
       extra = pg ? ` (${fmtEnt(tot)} en total)` : ` (${fmtDec1((dim === 'po' ? (tj.playoffs_totales || {}) : tj)[stat.pg])} por partido en ${fmtEnt(g)} partidos)`;
     }
+    const { tied } = botTies(list, x => botFmt(stat, x.v, pg));
+    if (tied.length > 1) {
+      const rest = list.slice(tied.length, tied.length + 2);
+      const colaT = rest.length ? ` Les ${rest.length > 1 ? 'siguen' : 'sigue'} ${botJoinY(rest.map(x => `<b>${x.j.nombre}</b> (${botFmt(stat, x.v, pg)})`))}.` : '';
+      return `Los españoles con ${verbo} <b>${stat.label}</b>${pgTxt}${dimTxt} son ${botJoinY(tied.map(x => `<b>${x.j.nombre}</b>`))}, empatados con <b>${botFmt(stat, top.v, pg)}</b>.${colaT} ${tied.map(x => botPlayerChip(x.j)).join(' ')}${botMore(`<ol class="bot-rank">${list.map(x => `<li><span>${x.j.nombre}</span><b>${botFmt(stat, x.v, pg)}</b></li>`).join('')}</ol>`)}`;
+    }
     const cola = second ? ` Le siguen <b>${second.j.nombre}</b> (${botFmt(stat, second.v, pg)})${third ? ` y <b>${third.j.nombre}</b> (${botFmt(stat, third.v, pg)})` : ''}.` : '';
     return `El español con ${verbo} <b>${stat.label}</b>${pgTxt}${dimTxt} es <b>${top.j.nombre}</b>, con <b>${botFmt(stat, top.v, pg)}</b>${extra}.${cola} ${botPlayerChip(top.j)}${botMore(`<ol class="bot-rank">${list.map(x => `<li><span>${x.j.nombre}</span><b>${botFmt(stat, x.v, pg)}</b></li>`).join('')}</ol>`)}`;
   }
@@ -6347,11 +6850,13 @@ function botAnswer(raw) {
         const v = src[stat.total];
         if (v == null) return `No tengo ${stat.label}${dimTxt} de <b>${j.nombre}</b>. ${botPlayerChip(j)}`;
         const verbo = stat.total === 'partidos' ? 'ha disputado' : (stat.total === '_temporadas' ? 'ha jugado' : 'ha firmado');
-        return `<b>${j.nombre}</b> ${verbo} <b>${fmtEnt(v)} ${stat.label}</b>${dimTxt} en la NBA.${botRankSentence(j, stat.total, dim, stat.label)} ${botPlayerChip(j)}`;
+        const lbl1 = v === 1 ? ({ temporadas: 'temporada', partidos: 'partido', 'triples dobles': 'triple doble' }[stat.label] || stat.label) : stat.label;
+        return `<b>${j.nombre}</b> ${verbo} <b>${fmtEnt(v)} ${lbl1}</b>${dimTxt} en la NBA.${botRankSentence(j, stat.total, dim, stat.label)} ${botPlayerChip(j)}`;
       }
       // num: total + media + puesto
       const tot = src[stat.total], avg = src[stat.pg];
       if (tot == null && avg == null) return `No tengo ${stat.label}${dimTxt} de <b>${j.nombre}</b>. ${botPlayerChip(j)}`;
+      if (perGame && avg != null) return `<b>${j.nombre}</b> promedia <b>${fmtDec1(avg)} ${stat.label} por partido</b>${dimTxt} en su carrera (${fmtEnt(games)} partidos, ${fmtEnt(tot)} en total).${botRankSentence(j, stat.pg, dim, stat.label + ' por partido', dim === 'po' ? 20 : 50)} ${botPlayerChip(j)}`;
       return `<b>${j.nombre}</b> suma <b>${fmtEnt(tot)} ${stat.label}</b>${dimTxt} en su carrera, a una media de <b>${fmtDec1(avg)} por partido</b> en ${fmtEnt(games)} partidos.${botRankSentence(j, stat.total, dim, stat.label)} ${botPlayerChip(j)}`;
     }).join('<hr class="bot-hr">');
   }
@@ -6397,9 +6902,10 @@ function botAnswer(raw) {
       const medias = [j.pts_g != null ? `${fmtDec1(j.pts_g)} puntos` : null, j.rbd_g != null ? `${fmtDec1(j.rbd_g)} rebotes` : null, j.ast_g != null ? `${fmtDec1(j.ast_g)} asistencias` : null].filter(Boolean);
       frases.push(`<b>${j.nombre}</b> ha disputado <b>${fmtEnt(j.partidos)} partidos</b> en la NBA${medias.length ? ` con promedios de <b>${medias.join(', ')}</b>` : ''}.`);
     } else {
-      frases.push(`<b>${j.nombre}</b> figura en la base de datos de españoles en la NBA.`);
+      frases.push(`<b>${j.nombre}</b> <b>no llegó a debutar en la NBA</b>.`);
     }
-    if (j.draft) frases.push(`Llegó a la liga en el <b>draft de ${j.draft_anio || '?'}</b> (#${j.draft_pick || '?'}${j.draft_equipo ? `, ${teamInfo(j.draft_equipo).name}` : ''}).`);
+    if (j.draft) frases.push(`${j.partidos ? 'Llegó a la liga en el' : 'Fue elegido en el'} <b>draft de ${j.draft_anio || '?'}</b> (#${j.draft_pick || '?'}${j.draft_equipo ? `, ${botTeamNameAt(j.draft_equipo, j.draft_anio)}` : ''}).`);
+    if (!j.partidos && j.draft_notas) frases.push(`${String(j.draft_notas).replace(/\.\s*$/, '')}.`);
     const nteams = botTeamsOf(j).length;
     if (nteams) frases.push(`Vistió la camiseta de <b>${nteams}</b> equipo${nteams > 1 ? 's' : ''}.`);
     const rings = Object.keys(botRings(j)).length;
