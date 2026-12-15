@@ -16,6 +16,7 @@ function initTheme() {
   buildNewsletterCta();
   buildChatWidget();
   buildCookieBanner();
+  buildCookieLink();
   agTableTopScroll();
   // Cabeceras ordenables operables por teclado (Enter/Espacio)
   document.addEventListener('keydown', e => {
@@ -33,13 +34,14 @@ function initTheme() {
 // ── AVISO DE COOKIES + CONSENT MODE ───────────────
 function agSetConsent(v) {
   try { localStorage.setItem('ag-consent', v); } catch (e) { }
-  if (v === 'granted' && typeof gtag === 'function') gtag('consent', 'update', { analytics_storage: 'granted' });
+  // Se manda siempre (también 'denied'): quien acepta y luego cambia de idea retira el consentimiento al momento.
+  if (typeof gtag === 'function') gtag('consent', 'update', { analytics_storage: v === 'granted' ? 'granted' : 'denied' });
   const el = document.getElementById('cookie-banner'); if (el) el.remove();
 }
-function buildCookieBanner() {
+function buildCookieBanner(force) {
   if (document.getElementById('cookie-banner')) return;
   let c = null; try { c = localStorage.getItem('ag-consent'); } catch (e) { }
-  if (c === 'granted' || c === 'denied') return;   // ya eligió
+  if (!force && (c === 'granted' || c === 'denied')) return;   // ya eligió (salvo que la reabra desde el pie)
   const el = document.createElement('div');
   el.className = 'cookie-banner'; el.id = 'cookie-banner';
   el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Aviso de cookies');
@@ -51,6 +53,17 @@ function buildCookieBanner() {
   document.body.appendChild(el);
   document.getElementById('cookie-yes').addEventListener('click', () => agSetConsent('granted'));
   document.getElementById('cookie-no').addEventListener('click', () => agSetConsent('denied'));
+  if (force) document.getElementById(c === 'granted' ? 'cookie-no' : 'cookie-yes').focus();
+}
+// Enlace "Cookies" en el pie: vuelve a abrir el aviso para cambiar la elección (retirar el consentimiento).
+function buildCookieLink() {
+  const meta = document.querySelector('footer.ag-footer .ag-footer-meta');
+  if (!meta || meta.querySelector('.ag-footer-cookies')) return;
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'ag-footer-cookies'; b.textContent = 'Cookies';
+  b.setAttribute('aria-label', 'Cambiar la configuración de cookies');
+  b.addEventListener('click', () => buildCookieBanner(true));
+  meta.appendChild(b);
 }
 
 // ── EVENTOS GA4 (fallan en silencio; respetan Consent Mode) ──

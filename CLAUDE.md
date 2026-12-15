@@ -41,7 +41,7 @@ Sitio **100% estático, vanilla JS** (sin framework ni build). Toda la lógica v
 
 **Carga de datos** [verificado]: `loadData()` hace un único `fetch('data.json', {cache:'no-cache'})` deduplicado (`AG_DATA_PROMISE`); normaliza `BRK→BKN`. Las páginas que usan `data/` hacen su propio `fetch('data/<x>.json')`.
 
-**Patrón de página** [verificado]: `<head>` con GA4 (Consent Mode v2, cookies denegadas por defecto + banner) + fuentes + `style.css?v=N`; header + hero + contenido + footer; al final `<script src="app.js?v=N"></script>` y `<script>initTheme(); init<Nombre>Page();</script>`. `initTheme()` llama a `buildNav()`, `buildHeaderSearch()`, `buildShareButton()`, banner de cookies, etc.
+**Patrón de página** [verificado]: `<head>` con GA4 (Consent Mode v2, cookies denegadas por defecto + banner) + fuentes + `style.css?v=N`; header + hero + contenido + footer; al final `<script src="app.js?v=N"></script>` y `<script>initTheme(); init<Nombre>Page();</script>`. `initTheme()` llama a `buildNav()`, `buildHeaderSearch()`, `buildShareButton()`, banner de cookies (`buildCookieBanner`) y enlace «Cookies» del pie para cambiar la elección (`buildCookieLink`), etc.
 
 **Funciones compartidas que hay que reutilizar** [verificado]:
 - Datos/estado: `loadData`, `drNorm` (normaliza nombres), `drSeason`, `teamInfo`, `buildPlayerIds`, `jugadorHref`, `agNamePlayerMap` (mapa nombre→jugador para fotos).
@@ -51,7 +51,7 @@ Sitio **100% estático, vanilla JS** (sin framework ni build). Toda la lógica v
 - **Export a imagen (canvas, sin librerías):** `qntBlob()` (canvas→PNG) + builders `cmpBuildImage`, `grBuildImage`, `qntBuildImage`, `retoBuildImage`, `pjBuildImage`. Plantilla PNG oscura con franjas de bandera. Reutilizar este motor para cualquier imagen nueva.
 - Analítica: `track(evento, params)` (falla en silencio si no hay gtag).
 
-**Caché:** cache-busting `?v=N` en `app.js` y `style.css` en TODAS las páginas. **Al cambiar `app.js`/`style.css` hay que subir N** (hoy **v=219**) con `sed -i 's/?v=219/?v=220/g' *.html`. [verificado]
+**Caché:** cache-busting `?v=N` en `app.js` y `style.css` en TODAS las páginas. **Al cambiar `app.js`/`style.css` hay que subir N** (hoy **v=220**) con `sed -i 's/?v=220/?v=221/g' *.html`. [verificado]
 
 **Despliegue** [verificado/decisión]: sin `vercel.json` ni workflows → sitio estático. **Push a `main` → Vercel despliega automáticamente** en el dominio. El bot de Apps Script también commitea a `main`. No publicar sin autorización (ver §4).
 
@@ -112,7 +112,7 @@ Todas verificadas por sus `init…Page()` en `app.js` y su `.html`:
 ## 7. Estado actual y próximos pasos
 **Hechos verificados (repo):**
 - Menú (`NAV_LINKS`) enlaza todas las secciones, PEPU incluido (encendido dic-2026, con widget flotante). `parejas.html` y `cara-a-cara.html` están en el menú y en la portada.
-- `data.json`: **30 jugadores** (Eli Ndiaye incluido). Caché en **v=219**.
+- `data.json`: **30 jugadores** (Eli Ndiaye incluido). Caché en **v=220**.
 - Gráficos (líneas/dispersión/barras), comparador, salarios (con "por equipo"), parejas, cara a cara y PEPU: funcionando.
 
 **Hecho este ciclo (desplegado):**
