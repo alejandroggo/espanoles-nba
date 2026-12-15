@@ -51,7 +51,7 @@ Sitio **100% estático, vanilla JS** (sin framework ni build). Toda la lógica v
 - **Export a imagen (canvas, sin librerías):** `qntBlob()` (canvas→PNG) + builders `cmpBuildImage`, `grBuildImage`, `qntBuildImage`, `retoBuildImage`, `pjBuildImage`. Plantilla PNG oscura con franjas de bandera. Reutilizar este motor para cualquier imagen nueva.
 - Analítica: `track(evento, params)` (falla en silencio si no hay gtag).
 
-**Caché:** cache-busting `?v=N` en `app.js` y `style.css` en TODAS las páginas. **Al cambiar `app.js`/`style.css` hay que subir N** (hoy **v=218**) con `sed -i 's/?v=218/?v=219/g' *.html`. [verificado]
+**Caché:** cache-busting `?v=N` en `app.js` y `style.css` en TODAS las páginas. **Al cambiar `app.js`/`style.css` hay que subir N** (hoy **v=220**) con `sed -i 's/?v=220/?v=221/g' *.html`. [verificado]
 
 **Despliegue** [verificado/decisión]: sin `vercel.json` ni workflows → sitio estático. **Push a `main` → Vercel despliega automáticamente** en el dominio. El bot de Apps Script también commitea a `main`. No publicar sin autorización (ver §4).
 
@@ -65,7 +65,7 @@ Todas verificadas por sus `init…Page()` en `app.js` y su `.html`:
 - **Transacciones / Efemérides** (`transacciones.html`, `efemerides.html`): leen arrays globales de `data.json`.
 - **Test / Quinteto ideal** (`test.html`, `quinteto.html`): cuestionario ("reto del día") y "arma tu quinteto", ambos con imagen compartible.
 - **Creador de gráficos** (`graficos.html`): ver §5 (implementado).
-- **Buscador PEPU** (`preguntas.html`, `initPreguntasPage`): Q&A **determinista** (no IA) sobre `data.json` + `data/parejas.json` + `data/duelos.json`. Oculto del menú por ahora (ver §7).
+- **Buscador PEPU** (`preguntas.html`, `initPreguntasPage`): Q&A **determinista** (no IA) sobre `data.json` + `data/parejas.json` + `data/duelos.json`. **Encendido** (dic-2026): enlace «PEPU» en el menú, tarjeta 22 en portada y widget flotante `buildChatWidget` en todas las páginas salvo `preguntas.html`.
 - **Parejas** (`parejas.html`) y **Cara a cara / matriz de duelos** (`cara-a-cara.html`): **públicas** (en menú + portada). Leen `data/parejas.json` y `data/duelos.json`. Parejas tiene botón "Compartir pareja" (PNG). La tarjeta premium y el detalle de celda de Cara a cara muestran: nombre del perdedor en el encabezado, etiqueta `PTS / REB / AST` y el ganador de cada serie de playoffs (`d.playoffs[].gana`). La matriz: columna final **% V** (% de victorias por fila, coloreada con `ccTint`) y sin scroll vertical interno (`.cc-scroll` sin `max-height`; solo scroll horizontal por ancho).
 - Portada (`index.html`) con "recién superadas", buscador de jugador en cabecera, menú global (`buildNav`), tema claro/oscuro, banner de cookies.
 
@@ -111,23 +111,23 @@ Todas verificadas por sus `init…Page()` en `app.js` y su `.html`:
 
 ## 7. Estado actual y próximos pasos
 **Hechos verificados (repo):**
-- Menú (`NAV_LINKS`) enlaza todas las secciones **excepto** PEPU/`preguntas.html` (comentado, sigue oculto). `parejas.html` y `cara-a-cara.html` están en el menú y en la portada.
-- `data.json`: **30 jugadores** (Eli Ndiaye incluido). Caché en **v=218**.
+- Menú (`NAV_LINKS`) enlaza todas las secciones, PEPU incluido (encendido dic-2026, con widget flotante). `parejas.html` y `cara-a-cara.html` están en el menú y en la portada.
+- `data.json`: **30 jugadores** (Eli Ndiaye incluido). Caché en **v=220**.
 - Gráficos (líneas/dispersión/barras), comparador, salarios (con "por equipo"), parejas, cara a cara y PEPU: funcionando.
 
 **Hecho este ciclo (desplegado):**
 - Gráficos de **barras** (ver §5).
+- **PEPU encendido** (15-dic): menú, tarjeta 22, widget flotante + 10 respuestas nuevas/corregidas (temporada actual, pionero/último debut, edad de debut, draft sin jugador, máximos de un jugador, partidos de playoffs, parejas por equipo, «cuánto cobra» sin salario por temporada, decimales con coma en duelos).
 - PEPU en duelos: **% de victorias** del líder + **ganador de cada serie de playoffs** (`botDueloMsg`).
 - **Eli Ndiaye** completo en toda la web + action card (ver §4).
 - Cara a cara / Parejas públicas; matriz con columna **% V**.
-- **GA4**: creadas 6 dimensiones personalizadas (evento `bot_pregunta` → `resultado`, `pregunta`, `origen`; y `metodo`, `jugadores`, `tipo` de `compartir`/`comparar_jugadores`/`graficos`). Las de PEPU solo se poblarán al encender el buscador.
+- **GA4**: creadas 6 dimensiones personalizadas (evento `bot_pregunta` → `resultado`, `pregunta`, `origen`; y `metodo`, `jugadores`, `tipo` de `compartir`/`comparar_jugadores`/`graficos`). Las de PEPU se pueblan desde que se encendió el buscador (dic-2026).
 - **Bot** (ver §2): arreglado Aldama (match por nombre, no `BDL_IDS`), bug del TD (triples-dobles), regla de novatos en el correo, recordatorio semanal de titularidades.
 
 **Pendiente / requiere confirmación:**
-- **Encender PEPU** del todo (enlace en menú + widget flotante `buildChatWidget`): decisión de Alejandro. (Al encenderlo empiezan a llegar datos a GA4.)
 - **Página "españoles no jugadores"** (Jordi Fernández): preview listo, sin construir ni desplegar.
 - Backlog de ideas: ver el artifact "Pendientes · Web NBA" (lista viva mantenida por Claude).
-- **Siguiente paso recomendado:** confirmar con Alejandro si se enciende PEPU y si se construye la sección de no-jugadores; mientras, no desplegar sin su visto bueno.
+- **Siguiente paso recomendado:** confirmar con Alejandro si se construye la sección de no-jugadores; mientras, no desplegar sin su visto bueno.
 
 ## 8. Protocolo para ahorrar tokens
 En cada sesión futura:
