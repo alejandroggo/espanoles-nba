@@ -5607,14 +5607,14 @@ function botFmt(stat, v, perGame) {
 }
 
 // Ranking de una estadística (top 5). dim: 'reg' | 'po'. asc: menos→más.
-function botRankList(stat, dim, asc, perGame) {
+function botRankList(stat, dim, asc, perGame, filt) {
   const field = perGame ? stat.pg : stat.total;
   let pool = botPlayers.map(j => {
     const src = dim === 'po' ? j.playoffs_totales : j;
     const games = dim === 'po' ? (j.playoffs_totales ? j.playoffs_totales.partidos : 0) : j.partidos;
     return { j, v: src ? src[field] : null, games: games || 0 };
-  }).filter(x => x.games > 0 && x.v != null);
-  if (stat.kind === 'pct') pool = pool.filter(x => x.games >= (dim === 'po' ? 20 : 50));
+  }).filter(x => x.games > 0 && x.v != null && (!filt || filt(x.j)));
+  if (stat.kind === 'pct') pool = pool.filter(x => x.games >= (dim === 'po' ? 20 : (filt ? 15 : 50)));
   else pool = pool.filter(x => x.v > 0);
   pool.sort((a, b) => asc ? a.v - b.v : b.v - a.v);
   return pool.slice(0, 5);
@@ -5868,7 +5868,7 @@ function botAnswer(raw) {
     const hit = T.find(([re]) => re.test(pq));
     if (hit) { botCtx._re = true; const r = botAnswer(hit[1]); botCtx && (botCtx._re = false); if (botPending) botPending.raw = hit[1]; if (r) return r; }
   }
-  const dimTxt = dim === 'po' ? ' en playoffs' : '';
+  let dimTxt = dim === 'po' ? ' en playoffs' : '';
   botPending = { players, stat, year, dim, perGame, count: false, raw: text };
 
   // N19) AGRADECIMIENTOS / CIERRE
@@ -7984,7 +7984,10 @@ function botAnswer(raw) {
   // 7) RANKING por estadística (superlativo sin jugador concreto)
   if (stat && (superl || !players.length) && !players.length) {
     const pg = perGame || stat.kind === 'pct';
-    const list = botRankList(stat, dim, asc, pg);
+    // "de los activos": solo los que juegan esta temporada (carrera completa de cada uno)
+    const soloAct = curYear && /de los activos|en activo|de los que (siguen|juegan)|\bactuales\b|de los que estan jugando/.test(q);
+    if (soloAct) dimTxt += ' entre los que juegan hoy';
+    const list = botRankList(stat, dim, asc, pg, soloAct ? (j => botSeasonMain(j, curYear)) : null);
     if (!list.length) return null;
     const top = list[0], second = list[1], third = list[2];
     const verbo = stat.kind === 'pct' ? (asc ? 'peor' : 'mejor') : (asc ? 'menos' : 'más');
