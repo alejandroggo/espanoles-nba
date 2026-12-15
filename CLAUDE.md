@@ -20,7 +20,9 @@ Sitio **100% estático, vanilla JS** (sin framework ni build). Toda la lógica v
 - `data.json` (raíz): **base de datos principal**. La escribe un bot de **Google Apps Script** (fuera del repo) que commitea a `main`; Vercel despliega solo.
 - `data/`: `duelos.json` (duelos cara a cara) y `parejas.json` (parejas) — **sembrados a mano pero el bot los AUTO-actualiza**: `actualizarDuelosYParejas_` (en `Duelos.gs`), llamado desde `actualizarStatsDiarios`, lee/escribe ambos directamente a GitHub (`ghLeerJson_`/`ghGuardarJson_`) cuando dos activos se enfrentan ese día o la pareja activa juega junta — camino independiente de `buildJSON`/`data.json`. Solo entre los 5 activos (`JUGADORES`); los históricos son curados. `salarios.json` (reparto por equipo/franquicia) y `rookies.json`: **curados a mano, el bot NO los toca**.
 - `*.html` páginas de sección + 29 `jugador-*.html` (fichas) + `jugador.html` (ficha dinámica por `?id=`).
-- `sw.js` (service worker), `tools/` (`gen-fichas.mjs`, `test-graficos.mjs`), `README.md`.
+- `sw.js` (service worker: red primero para código/datos; imágenes con stale-while-revalidate, `img/alertas` sin cachear; al cambiar la estrategia, subir `CACHE`), `tools/` (`gen-fichas.mjs`, `gen-seo.mjs`, `optimizar-alertas.py`, `test-graficos.mjs`), `README.md`.
+- **SEO**: `node tools/gen-seo.mjs` regenera `sitemap.xml` y el JSON-LD (ProfilePage + Person) de cada `jugador-*.html`. **Lanzarlo al añadir una página o un jugador.** [decisión]
+- `img/alertas/`: infografías (alertas, efemérides, máximos) que se publican solo para que Buffer las recoja por URL. **Subir en JPG, no PNG**: `python3 tools/optimizar-alertas.py <png>` (≈220 KB en vez de ≈850 KB; los PNG anteriores al 15-dic se quedan). [decisión]
 - Páginas que leen `data/`: `parejas.html`, `cara-a-cara.html` y `salarios.html` (sección "por equipo").
 
 **Esquema de `data.json`** [verificado]:
