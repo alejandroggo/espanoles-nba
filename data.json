@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-19T09:47:27.038Z",
+  "actualizado": "2026-12-20T03:49:32.771Z",
   "superaciones": [
     {
       "fecha": "2026-12-01",
@@ -802,8 +802,8 @@
       "tipo": "Traspasado",
       "equipo1": "New Orleans Pelicans",
       "equipo2": "Milwaukee Bucks",
-      "otros": "Thon Maker, Stanley Johsnon y Jason Smith",
-      "notas": "Traspaso en un movimiento a tres bandas con Thon Maker, Stanley Johsnon y varias segundas rondas."
+      "otros": "Thon Maker, Stanley Johnson y Jason Smith",
+      "notas": "Traspaso en un movimiento a tres bandas con Thon Maker, Stanley Johnson y varias segundas rondas."
     },
     {
       "jugador": "Ricky Rubio",
@@ -946,8 +946,9 @@
       "tipo": "Agente libre",
       "equipo1": "Milwaukee Bucks",
       "equipo2": "",
-      "otros": "Contrato para acabar la temporada.",
-      "notas": "Firma hasta final de temporada"
+      "otros": "",
+      "notas": "Firma hasta final de temporada",
+      "contrato": "$527k x 1"
     },
     {
       "jugador": "José M. Calderón",
@@ -978,7 +979,7 @@
     },
     {
       "jugador": "Jorge Garbajosa",
-      "fecha": "2008-02-08",
+      "fecha": "2008-06-17",
       "tipo": "Cortado",
       "equipo1": "Toronto Raptors",
       "equipo2": "",
@@ -1064,7 +1065,7 @@
       "equipo1": "Portland Trail Blazers",
       "equipo2": "Dallas Mavericks",
       "otros": "Andre Miller, Raymond Felton, derechos de Petteri Koponen y Jordan Hamilton",
-      "notas": "Rudy Fernandez was acquired by the Dallas Mavericks, along with the draft rights to Petteri Koponen, from the Portland Trail Blazers in exchange for the draft rights to Jordan Hamilton, the draft rights to Tanguy Ngombo and a TPE."
+      "notas": "Los Dallas Mavericks adquirieron a Rudy Fernández y los derechos de Petteri Koponen de los Portland Trail Blazers a cambio de los derechos de Jordan Hamilton, los derechos de Tanguy Ngombo y una excepción de traspaso (TPE)."
     },
     {
       "jugador": "Nikola Mirotic",
@@ -1077,7 +1078,7 @@
     },
     {
       "jugador": "Serge Ibaka",
-      "fecha": "2016-06-24",
+      "fecha": "2016-06-23",
       "tipo": "Traspasado",
       "equipo1": "Oklahoma City Thunder",
       "equipo2": "Orlando Magic",
@@ -1136,7 +1137,8 @@
       "equipo1": "Minnesota Timberwolves",
       "equipo2": "",
       "otros": "",
-      "notas": ""
+      "notas": "",
+      "contrato": "$15,3 x 4"
     },
     {
       "jugador": "José M. Calderón",
@@ -1149,7 +1151,7 @@
     },
     {
       "jugador": "Willy Hernangómez",
-      "fecha": "2015-06-26",
+      "fecha": "2015-06-25",
       "tipo": "Traspasado",
       "equipo1": "Philadelphia 76ers",
       "equipo2": "New York Knicks",
@@ -1214,7 +1216,7 @@
       "jugador": "Serge Ibaka",
       "fecha": "2008-06-26",
       "tipo": "Drafteado",
-      "equipo1": "Seatle Super Sonics",
+      "equipo1": "Seattle SuperSonics",
       "equipo2": "",
       "otros": "",
       "notas": "Pick #24 del Draft"
@@ -1278,8 +1280,8 @@
       "fecha": "2024-06-27",
       "tipo": "Traspasado",
       "equipo1": "Indiana Pacers",
-      "equipo2": "Indiana Pacers",
-      "otros": "Johnny Furpy",
+      "equipo2": "San Antonio Spurs",
+      "otros": "Johnny Furphy",
       "notas": "Traspaso de derechos la noche del draft"
     },
     {
@@ -1298,7 +1300,8 @@
       "equipo1": "Toronto Raptors",
       "equipo2": "",
       "otros": "",
-      "notas": "Firma para debutar en la NBA. Contrato de $9M x 3"
+      "notas": "Firma para debutar en la NBA. Contrato de $12,1M x 3",
+      "contrato": "$12,1 x 3"
     },
     {
       "jugador": "Marc Gasol",
@@ -1352,7 +1355,8 @@
       "equipo1": "Portland Trail Blazers",
       "equipo2": "",
       "otros": "",
-      "notas": "$5,6M x 4"
+      "notas": "$5,6M x 4",
+      "contrato": "$5,6 x 4"
     },
     {
       "jugador": "Hugo González",
@@ -1361,7 +1365,8 @@
       "equipo1": "Boston Celtics",
       "equipo2": "",
       "otros": "",
-      "notas": "$14,3M x 4"
+      "notas": "$14,3M x 4",
+      "contrato": "$14,3M x 4"
     },
     {
       "jugador": "Juan Carlos Navarro",
@@ -1383,7 +1388,7 @@
     },
     {
       "jugador": "Fran Vázquez",
-      "fecha": "2024-07-07",
+      "fecha": "2024-07-06",
       "tipo": "Renuncia de derechos",
       "equipo1": "Orlando Magic",
       "equipo2": "",
@@ -1397,7 +1402,8 @@
       "equipo1": "Portland Trail Blazers",
       "equipo2": "",
       "otros": "",
-      "notas": "$4,66M x 4"
+      "notas": "$4,66M x 4",
+      "contrato": "$4,66 x 4"
     },
     {
       "jugador": "Juan Carlos Navarro",
@@ -1415,7 +1421,8 @@
       "equipo1": "Oklahoma City Thunder",
       "equipo2": "",
       "otros": "",
-      "notas": "$5,8M x 4"
+      "notas": "$5,8M x 4",
+      "contrato": "$5,8 x 4"
     },
     {
       "jugador": "José M. Calderón",
@@ -1433,7 +1440,8 @@
       "equipo1": "Toronto Raptors",
       "equipo2": "",
       "otros": "",
-      "notas": "Firma contrato multianual"
+      "notas": "Firma contrato multianual",
+      "contrato": "$65 x 3."
     },
     {
       "jugador": "José M. Calderón",
@@ -1451,7 +1459,8 @@
       "equipo1": "Detroit Pistons",
       "equipo2": "",
       "otros": "",
-      "notas": "Firma con Pistons tras finalizar contrato Cavs (Wikipedia)"
+      "notas": "Firma con Pistons tras finalizar contrato Cavs (Wikipedia)",
+      "contrato": "$2,4 x 1"
     },
     {
       "jugador": "Ricky Rubio",
@@ -1460,7 +1469,8 @@
       "equipo1": "Cleveland Cavaliers",
       "equipo2": "",
       "otros": "",
-      "notas": "Firma contrato de 3 años con Cavs"
+      "notas": "Firma contrato de 3 años con Cavs",
+      "contrato": "$18,4 x 3"
     },
     {
       "jugador": "Willy Hernangómez",
@@ -1469,7 +1479,8 @@
       "equipo1": "New York Knicks",
       "equipo2": "",
       "otros": "",
-      "notas": "$5,8M x 4"
+      "notas": "$5,8M x 4",
+      "contrato": "$5,8 x 4"
     },
     {
       "jugador": "Ricky Rubio",
@@ -1478,7 +1489,8 @@
       "equipo1": "Phoenix Suns",
       "equipo2": "",
       "otros": "",
-      "notas": "Firma contrato libre tras salir de Utah"
+      "notas": "Firma contrato libre tras salir de Utah",
+      "contrato": "$51 x 3"
     },
     {
       "jugador": "Usman Garuba",
@@ -1496,7 +1508,8 @@
       "equipo1": "Memphis Grizzlies",
       "equipo2": "",
       "otros": "",
-      "notas": ""
+      "notas": "",
+      "contrato": "$9,8 x 3"
     },
     {
       "jugador": "Sergio Rodríguez",
@@ -1523,7 +1536,8 @@
       "equipo1": "Memphis Grizzlies",
       "equipo2": "",
       "otros": "",
-      "notas": "Renovación máxima"
+      "notas": "Renovación máxima",
+      "contrato": "$113,2 x 5"
     },
     {
       "jugador": "José M. Calderón",
@@ -1532,7 +1546,8 @@
       "equipo1": "Cleveland Cavaliers",
       "equipo2": "",
       "otros": "",
-      "notas": "Mínimo de veterano."
+      "notas": "Mínimo de veterano.",
+      "contrato": "$2,3 x 1"
     },
     {
       "jugador": "Rudy Fernández",
@@ -1550,7 +1565,8 @@
       "equipo1": "Portland Trail Blazers",
       "equipo2": "",
       "otros": "",
-      "notas": "$4M x 3"
+      "notas": "$4M x 3",
+      "contrato": "$4 x 3"
     },
     {
       "jugador": "José M. Calderón",
@@ -1559,11 +1575,12 @@
       "equipo1": "Dallas Mavericks",
       "equipo2": "",
       "otros": "",
-      "notas": "Firma como agente libre tras salir de Detroit"
+      "notas": "Firma como agente libre tras salir de Detroit",
+      "contrato": "$29 x 4"
     },
     {
       "jugador": "Rudy Fernández",
-      "fecha": "2015-07-12",
+      "fecha": "2015-07-11",
       "tipo": "Renuncia de derechos",
       "equipo1": "Denver Nuggets",
       "equipo2": "",
@@ -1577,7 +1594,8 @@
       "equipo1": "Philadelphia 76ers",
       "equipo2": "",
       "otros": "",
-      "notas": "$8M x 1"
+      "notas": "$8M x 1",
+      "contrato": "$8 x 1"
     },
     {
       "jugador": "Usman Garuba",
@@ -1595,7 +1613,8 @@
       "equipo1": "Chicago Bulls",
       "equipo2": "",
       "otros": "",
-      "notas": "Firma como agente libre"
+      "notas": "Firma como agente libre",
+      "contrato": "$22,3 x 3"
     },
     {
       "jugador": "Pau Gasol",
@@ -1604,7 +1623,8 @@
       "equipo1": "San Antonio Spurs",
       "equipo2": "",
       "otros": "",
-      "notas": "Firma como agente libre"
+      "notas": "Firma como agente libre",
+      "contrato": "$31,7 X 2"
     },
     {
       "jugador": "Santi Aldama",
@@ -1622,11 +1642,12 @@
       "equipo1": "Chicago Bulls",
       "equipo2": "",
       "otros": "",
-      "notas": "$16,6M x 3"
+      "notas": "$16,6M x 3",
+      "contrato": "$16,6 x 3"
     },
     {
       "jugador": "Pau Gasol",
-      "fecha": "2001-07-18",
+      "fecha": "2001-07-19",
       "tipo": "Traspasado",
       "equipo1": "Atlanta Hawks",
       "equipo2": "Memphis Grizzlies",
@@ -1640,7 +1661,8 @@
       "equipo1": "Milwaukee Bucks",
       "equipo2": "",
       "otros": "",
-      "notas": "Firma contrato con Bucks un minimo."
+      "notas": "Firma contrato con Bucks un minimo.",
+      "contrato": "$2,9 x 1."
     },
     {
       "jugador": "Alex Abrines",
@@ -1649,7 +1671,8 @@
       "equipo1": "Oklahoma City Thunder",
       "equipo2": "",
       "otros": "",
-      "notas": "$17,2M x 3"
+      "notas": "$17,2M x 3",
+      "contrato": "$17,2M x 3"
     },
     {
       "jugador": "Pau Gasol",
@@ -1657,26 +1680,29 @@
       "tipo": "Renovación",
       "equipo1": "San Antonio Spurs",
       "equipo2": "",
-      "otros": "Solo 39,5M garantizados.",
-      "notas": ""
+      "otros": "",
+      "notas": "Solo 39,5M garantizados.",
+      "contrato": "$48 X 3"
     },
     {
       "jugador": "Juancho Hernangómez",
-      "fecha": "2022-07-28",
+      "fecha": "2022-07-27",
       "tipo": "Agente libre",
       "equipo1": "Toronto Raptors",
       "equipo2": "",
       "otros": "",
-      "notas": "$2,3M x 1"
+      "notas": "$2,3M x 1",
+      "contrato": "$2,3 x 1"
     },
     {
       "jugador": "Juancho Hernangómez",
-      "fecha": "2016-08-09",
+      "fecha": "2016-07-28",
       "tipo": "Firma contrato rookie",
       "equipo1": "Denver Nuggets",
       "equipo2": "",
       "otros": "",
-      "notas": "$9,55M x 4"
+      "notas": "$9,55M x 4",
+      "contrato": "$9,55 x 4"
     },
     {
       "jugador": "Santi Aldama",
@@ -1721,7 +1747,8 @@
       "equipo1": "Toronto Raptors",
       "equipo2": "",
       "otros": "",
-      "notas": "Firma primer contrato NBA"
+      "notas": "Firma primer contrato NBA",
+      "contrato": "$6,99 x 3"
     },
     {
       "jugador": "José M. Calderón",
@@ -1730,7 +1757,8 @@
       "equipo1": "Toronto Raptors",
       "equipo2": "",
       "otros": "",
-      "notas": ""
+      "notas": "",
+      "contrato": "$45 x 5"
     },
     {
       "jugador": "Ricky Rubio",
@@ -1748,7 +1776,8 @@
       "equipo1": "New Orleans Pelicans",
       "equipo2": "",
       "otros": "",
-      "notas": "$7,33M x 3"
+      "notas": "$7,33M x 3",
+      "contrato": "$7,33 x 3"
     },
     {
       "jugador": "Santi Aldama",
@@ -1766,7 +1795,8 @@
       "equipo1": "Memphis Grizzlies",
       "equipo2": "",
       "otros": "",
-      "notas": "$10,2M x 4"
+      "notas": "$10,2M x 4",
+      "contrato": "$10,2 x 4"
     },
     {
       "jugador": "Juan Carlos Navarro",
@@ -1784,7 +1814,8 @@
       "equipo1": "Portland Trail Blazers",
       "equipo2": "",
       "otros": "",
-      "notas": "Firma contrato NBA pionero ($300K x 2)"
+      "notas": "Firma contrato NBA pionero ($300K x 2)",
+      "contrato": "$300K x 2"
     },
     {
       "jugador": "Raül Lopez",
@@ -1829,13 +1860,14 @@
       "equipo1": "Memphis Grizzlies",
       "equipo2": "",
       "otros": "",
-      "notas": "Firma por cuatro años con opción de equipo los dos últimos. Antes de acabar el contrato firman uno nuevo."
+      "notas": "Firma por cuatro años con opción de equipo los dos últimos. Antes de acabar el contrato firman uno nuevo.",
+      "contrato": "$13,1 x 4"
     },
     {
       "jugador": "Marc Gasol",
       "fecha": "2021-09-15",
       "tipo": "Cortado",
-      "equipo1": "Los Angeles Lakers",
+      "equipo1": "Memphis Grizzlies",
       "equipo2": "",
       "otros": "",
       "notas": "Acuerdo de rescisión"
@@ -1874,7 +1906,8 @@
       "equipo1": "Memphis Grizzlies",
       "equipo2": "",
       "otros": "",
-      "notas": "Rookie extension."
+      "notas": "Rookie extension.",
+      "contrato": "$86,5 x 6"
     },
     {
       "jugador": "Marc Gasol",
@@ -1883,7 +1916,8 @@
       "equipo1": "Memphis Grizzlies",
       "equipo2": "",
       "otros": "",
-      "notas": "Extensión multianual"
+      "notas": "Extensión multianual",
+      "contrato": "$57,5 x 4"
     },
     {
       "jugador": "Ricky Rubio",
@@ -1910,16 +1944,18 @@
       "equipo1": "Los Angeles Lakers",
       "equipo2": "",
       "otros": "",
-      "notas": "Firma como agente libre"
+      "notas": "Firma como agente libre",
+      "contrato": "$5,2 x 2"
     },
     {
       "jugador": "Serge Ibaka",
-      "fecha": "2020-11-27",
+      "fecha": "2020-11-25",
       "tipo": "Agente libre",
       "equipo1": "Los Angeles Clippers",
       "equipo2": "",
       "otros": "",
-      "notas": "Firma contrato como agente libre con player option."
+      "notas": "Firma contrato como agente libre con player option.",
+      "contrato": "$18,9 x 2."
     },
     {
       "jugador": "Sergio Llull",
@@ -1932,7 +1968,7 @@
     },
     {
       "jugador": "Juancho Hernangómez",
-      "fecha": "2020-11-28",
+      "fecha": "2020-11-27",
       "tipo": "Renovación",
       "equipo1": "Minnesota Timberwolves",
       "equipo2": "",
@@ -1941,12 +1977,13 @@
     },
     {
       "jugador": "Willy Hernangómez",
-      "fecha": "2020-11-22",
+      "fecha": "2020-11-24",
       "tipo": "Agente libre",
       "equipo1": "New Orleans Pelicans",
       "equipo2": "",
       "otros": "",
-      "notas": "$1,73M x 1"
+      "notas": "$1,73M x 1",
+      "contrato": "$1,73 x 1"
     },
     {
       "jugador": "Rudy Fernández",
@@ -1955,7 +1992,7 @@
       "equipo1": "Dallas Mavericks",
       "equipo2": "Denver Nuggets",
       "otros": "Corey Brewer",
-      "notas": "Rudy Fernandez was acquired by the Denver Nuggets, along with Corey Brewer, from the Dallas Mavericks in exchange for a conditional 2016 2nd round pick (MEM own) and a TPE."
+      "notas": "Los Denver Nuggets adquirieron a Rudy Fernández y a Corey Brewer de los Dallas Mavericks a cambio de una segunda ronda condicionada de 2016 (la propia de Memphis) y una excepción de traspaso (TPE)."
     },
     {
       "jugador": "Pau Gasol",
@@ -1964,7 +2001,8 @@
       "equipo1": "Los Angeles Lakers",
       "equipo2": "",
       "otros": "",
-      "notas": "Extensión de contrato"
+      "notas": "Extensión de contrato",
+      "contrato": "$57 x 3"
     },
     {
       "jugador": "Fernando Martín",
@@ -2045,7 +2083,8 @@
       "equipo1": "Minnesota Timberwolves",
       "equipo2": "",
       "otros": "",
-      "notas": ""
+      "notas": "",
+      "contrato": "$55 x 4"
     },
     {
       "jugador": "Albert Miralles",
@@ -2108,7 +2147,8 @@
       "equipo1": "Chicago Bulls",
       "equipo2": "",
       "otros": "",
-      "notas": "$15M x 2"
+      "notas": "$15M x 2",
+      "contrato": "$15 x 2"
     },
     {
       "jugador": "Pau Gasol",
@@ -2116,8 +2156,9 @@
       "tipo": "Agente libre",
       "equipo1": "Portland Trail Blazers",
       "equipo2": "",
-      "otros": "Mínimo de veterano.",
-      "notas": ""
+      "otros": "",
+      "notas": "Mínimo de veterano.",
+      "contrato": "$2,56 x 1"
     },
     {
       "jugador": "Marc Gasol",
@@ -2135,7 +2176,8 @@
       "equipo1": "Houston Rockets",
       "equipo2": "",
       "otros": "",
-      "notas": "$11,8M x 4"
+      "notas": "$11,8M x 4",
+      "contrato": "$11,8 x 4"
     },
     {
       "jugador": "Dani Díez",
@@ -2198,7 +2240,8 @@
       "equipo1": "Dallas Mavericks",
       "equipo2": "",
       "otros": "",
-      "notas": "$16,3M x 4"
+      "notas": "$16,3M x 4",
+      "contrato": "$16,3 x 4"
     },
     {
       "jugador": "Santi Aldama",
@@ -2216,7 +2259,8 @@
       "equipo1": "Oklahoma City Thunder",
       "equipo2": "",
       "otros": "",
-      "notas": "$27M x 4"
+      "notas": "$27M x 4",
+      "contrato": "$27 x 4"
     },
     {
       "jugador": "Baba Miller",
@@ -2225,7 +2269,8 @@
       "equipo1": "Los Angeles Clippers",
       "equipo2": "",
       "otros": "",
-      "notas": "$9,6M x 4"
+      "notas": "$9,6M x 4",
+      "contrato": "$9,6 x 4"
     }
   ],
   "efemerides": [
