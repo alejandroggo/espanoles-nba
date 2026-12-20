@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-20T04:05:15.010Z",
+  "actualizado": "2026-12-20T04:16:45.416Z",
   "superaciones": [
     {
       "fecha": "2026-12-01",
@@ -974,8 +974,8 @@
       "tipo": "Traspasado",
       "equipo1": "Chicago Bulls",
       "equipo2": "Charlotte Hornets",
-      "otros": "",
-      "notas": ""
+      "otros": "Segunda ronda del draft de 2001 (Sean Lampley)",
+      "notas": "Traspaso de derechos"
     },
     {
       "jugador": "Jorge Garbajosa",
@@ -1118,7 +1118,7 @@
       "tipo": "Traspasado",
       "equipo1": "Denver Nuggets",
       "equipo2": "Houston Rockets",
-      "otros": "",
+      "otros": "Dinero",
       "notas": "Traspaso de derechos de draft. Vendido por dinero."
     },
     {
@@ -1155,7 +1155,7 @@
       "tipo": "Traspasado",
       "equipo1": "Philadelphia 76ers",
       "equipo2": "New York Knicks",
-      "otros": "",
+      "otros": "Dos segundas rondas y dinero",
       "notas": "Derechos intercambiados por dos elecciones de segunda ronda y dinero (Basketball Reference)"
     },
     {
@@ -1290,7 +1290,7 @@
       "tipo": "Traspasado",
       "equipo1": "Phoenix Suns",
       "equipo2": "Portland Trail Blazers",
-      "otros": "",
+      "otros": "Dinero",
       "notas": "Derechos traspasados por cash"
     },
     {
@@ -1383,7 +1383,7 @@
       "tipo": "Traspasado",
       "equipo1": "Minnesota Timberwolves",
       "equipo2": "Utah Jazz",
-      "otros": "",
+      "otros": "Primera ronda protegida del draft de 2018",
       "notas": "Traspasado por una primera ronda protegida 2018"
     },
     {
@@ -1450,7 +1450,7 @@
       "tipo": "Traspasado",
       "equipo1": "Chicago Bulls",
       "equipo2": "Los Angeles Lakers",
-      "otros": "",
+      "otros": "Derechos de Ater Majok",
       "notas": "Traspasado junto a dos segundas rondas por Ater Majok."
     },
     {
@@ -1721,7 +1721,7 @@
       "tipo": "Traspasado",
       "equipo1": "Miami Heat",
       "equipo2": "Boston Celtics",
-      "otros": "Antoine Walker, James Posey, Jason Williams, derechos de Roberto Dueñas y Raul Lopez",
+      "otros": "Antoine Walker (traspaso a cinco bandas)",
       "notas": "Traspaso entre cinco equipos."
     },
     {
@@ -1730,16 +1730,16 @@
       "tipo": "Traspasado",
       "equipo1": "Utah Jazz",
       "equipo2": "Memphis Grizzlies",
-      "otros": "Antoine Walker, James Posey, Jason Williams, derechos de Albert Miralles y Roberto Dueñas",
+      "otros": "Greg Ostertag (traspaso a cinco bandas)",
       "notas": "Traspaso a cinco bandas con leyendas ACB como Andre Emmet, Curtis Borchardt o Greg Ostertag."
     },
     {
       "jugador": "Roberto Dueñas",
       "fecha": "2005-08-02",
       "tipo": "Traspasado",
-      "equipo1": "Charlotte Hornets",
+      "equipo1": "New Orleans Hornets",
       "equipo2": "Miami Heat",
-      "otros": "Antoine Walker, James Posey, Jason Williams, derechos de Albert Miralles y Raul Lopez",
+      "otros": "Rasual Butler y Kirk Snyder (traspaso a cinco bandas)",
       "notas": ""
     },
     {
@@ -1806,7 +1806,7 @@
       "tipo": "Traspasado",
       "equipo1": "Washington Wizards",
       "equipo2": "Memphis Grizzlies",
-      "otros": "",
+      "otros": "Primera ronda del draft de 2010 (Xavier Henry)",
       "notas": "Traspaso de derechos"
     },
     {
@@ -2060,7 +2060,7 @@
       "tipo": "Traspasado",
       "equipo1": "Utah Jazz",
       "equipo2": "Portland Trail Blazers",
-      "otros": "",
+      "otros": "Dinero",
       "notas": "Traspasado la noche del draft."
     },
     {
@@ -2171,7 +2171,7 @@
       "tipo": "Traspasado",
       "equipo1": "Los Angeles Lakers",
       "equipo2": "Memphis Grizzlies",
-      "otros": "",
+      "otros": "Wang Zhelin",
       "notas": "Traspaso honorifico para poder restirarse como Grizzlie."
     },
     {
@@ -2235,7 +2235,7 @@
       "tipo": "Traspasado",
       "equipo1": "Los Angeles Lakers",
       "equipo2": "Dallas Mavericks",
-      "otros": "",
+      "otros": "Cameron Carr (traspaso a cuatro bandas con Nueva York y Phoenix)",
       "notas": "Traspaso a cuatro bandas con todo picks de draft y derechos de jugadores."
     },
     {
