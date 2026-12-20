@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-20T03:49:32.771Z",
+  "actualizado": "2026-12-20T04:05:15.010Z",
   "superaciones": [
     {
       "fecha": "2026-12-01",
@@ -929,7 +929,7 @@
       "equipo1": "Golden State Warriors",
       "equipo2": "",
       "otros": "",
-      "notas": ""
+      "notas": "Firmó y fue cortado al momento: Golden State fichó a otro jugador"
     },
     {
       "jugador": "José M. Calderón",
@@ -966,7 +966,7 @@
       "equipo1": "Golden State Warriors",
       "equipo2": "",
       "otros": "",
-      "notas": "Convertido a contrato estándar NBA"
+      "notas": "Pasa de two-way a contrato estándar para acabar la temporada"
     },
     {
       "jugador": "Roberto Dueñas",
@@ -1412,7 +1412,8 @@
       "equipo1": "Memphis Grizzlies",
       "equipo2": "",
       "otros": "",
-      "notas": "Firma para debutar en la NBA"
+      "notas": "Firma para debutar en la NBA",
+      "contrato": "$0,54 x 1"
     },
     {
       "jugador": "Serge Ibaka",
@@ -1633,7 +1634,8 @@
       "equipo1": "Memphis Grizzlies",
       "equipo2": "",
       "otros": "",
-      "notas": "$52,5M x 3 (con opción de equipo)"
+      "notas": "$52,5M x 3 (con opción de equipo)",
+      "contrato": "$52,5 x 3"
     },
     {
       "jugador": "Nikola Mirotic",
@@ -1833,7 +1835,8 @@
       "equipo1": "Oklahoma City Thunder",
       "equipo2": "",
       "otros": "",
-      "notas": "$49M x 4. Extensión de contrato rookie scale"
+      "notas": "$49M x 4. Extensión de contrato rookie scale",
+      "contrato": "$49 x 4"
     },
     {
       "jugador": "Usman Garuba",
@@ -1897,7 +1900,8 @@
       "equipo1": "Utah Jazz",
       "equipo2": "",
       "otros": "",
-      "notas": ""
+      "notas": "",
+      "contrato": "$3,94 x 4"
     },
     {
       "jugador": "Pau Gasol",
@@ -1973,7 +1977,8 @@
       "equipo1": "Minnesota Timberwolves",
       "equipo2": "",
       "otros": "",
-      "notas": "$21M x 3"
+      "notas": "$21M x 3",
+      "contrato": "$21 x 3"
     },
     {
       "jugador": "Willy Hernangómez",
@@ -2271,6 +2276,24 @@
       "otros": "",
       "notas": "$9,6M x 4",
       "contrato": "$9,6 x 4"
+    },
+    {
+      "jugador": "Eli Ndiaye",
+      "fecha": "2025-07-03",
+      "tipo": "Agente libre",
+      "equipo1": "Atlanta Hawks",
+      "equipo2": "",
+      "otros": "",
+      "notas": "Contrato two-way (no drafteado)"
+    },
+    {
+      "jugador": "Eli Ndiaye",
+      "fecha": "2025-12-31",
+      "tipo": "Cortado",
+      "equipo1": "Atlanta Hawks",
+      "equipo2": "",
+      "otros": "",
+      "notas": "Fin del contrato two-way sin debutar"
     }
   ],
   "efemerides": [
