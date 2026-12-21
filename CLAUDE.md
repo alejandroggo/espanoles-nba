@@ -51,7 +51,7 @@ Sitio **100% estático, vanilla JS** (sin framework ni build). Toda la lógica v
 - **Export a imagen (canvas, sin librerías):** `qntBlob()` (canvas→PNG) + builders `cmpBuildImage`, `grBuildImage`, `qntBuildImage`, `retoBuildImage`, `pjBuildImage`. Plantilla PNG oscura con franjas de bandera. Reutilizar este motor para cualquier imagen nueva.
 - Analítica: `track(evento, params)` (falla en silencio si no hay gtag).
 
-**Caché:** cache-busting `?v=N` en `app.js` y `style.css` en TODAS las páginas. **Al cambiar `app.js`/`style.css` hay que subir N** (hoy **v=240**) con `sed -i 's/?v=240/?v=241/g' *.html`. [verificado]
+**Caché:** cache-busting `?v=N` en `app.js` y `style.css` en TODAS las páginas. **Al cambiar `app.js`/`style.css` hay que subir N** (hoy **v=241**) con `sed -i 's/?v=241/?v=242/g' *.html`. [verificado]
 
 **Despliegue** [verificado/decisión]: sin `vercel.json` ni workflows → sitio estático. **Push a `main` → Vercel despliega automáticamente** en el dominio. El bot de Apps Script también commitea a `main`. No publicar sin autorización (ver §4).
 
@@ -112,7 +112,7 @@ Todas verificadas por sus `init…Page()` en `app.js` y su `.html`:
 ## 7. Estado actual y próximos pasos
 **Hechos verificados (repo):**
 - Menú (`NAV_LINKS`) enlaza todas las secciones, PEPU incluido (encendido dic-2026, con widget flotante). `parejas.html` y `cara-a-cara.html` están en el menú y en la portada.
-- `data.json`: **30 jugadores** (Eli Ndiaye incluido). Caché en **v=240**.
+- `data.json`: **30 jugadores** (Eli Ndiaye incluido). Caché en **v=241**.
 - Gráficos (líneas/dispersión/barras), comparador, salarios (con "por equipo"), parejas, cara a cara y PEPU: funcionando.
 
 **Hecho este ciclo (desplegado):**
@@ -138,6 +138,7 @@ Todas verificadas por sus `init…Page()` en `app.js` y su `.html`:
 - PEPU, 19ª tanda: cuántos españoles han ganado más de N millones, «cuándo superará X a Y» (puntos por defecto, a su ritmo). 1710 preguntas de prueba.
 - PEPU, 20ª tanda: rankings «de los activos» / «de los que juegan» (carrera completa solo de los que juegan esta temporada; `botRankList` acepta un filtro). 1740 preguntas de prueba.
 - PEPU, 21ª tanda: «cuántos españoles se llaman X» y apellidos repetidos. 1770 preguntas de prueba.
+- PEPU, 22ª tanda: «cuándo se retiró X» (última temporada NBA, equipo, edad y último movimiento), «media/estadísticas de X» (medias de carrera, playoffs y de esta temporada), historia de un dorsal por orden y «quién llevó el 16 antes/después de X». 1770 preguntas de prueba.
 - PEPU en duelos: **% de victorias** del líder + **ganador de cada serie de playoffs** (`botDueloMsg`).
 - **Eli Ndiaye** completo en toda la web + action card (ver §4).
 - Cara a cara / Parejas públicas; matriz con columna **% V**.

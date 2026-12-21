@@ -6716,18 +6716,21 @@ function botAnswer(raw) {
   }
 
   // N80) RETIRADA: edad en su última temporada, quién se retiró más tarde, el último en irse
-  if (/a que edad se retiro|edad (de|al|cuando se) (retirarse|retiro|retirada)|con cuantos anos se retiro|se retiro mas (tarde|joven|pronto|mayor)|(se|ha) retirado mas (mayor|joven|tarde)|ultimo (espanol )?(en )?(retirarse|retirado)|ultimo (espanol )?retirado|ultimo en (dejar|irse de) la nba|se ha retirado este ano|retirado este ano/.test(q)) {
+  if (/cuando se retiro|cuando se ha retirado|en que (ano|temporada) se retiro|cuando dejo (la nba|de jugar)|ano de (su )?retirada|cuando fue su retirada|a que edad se retiro|edad (de|al|cuando se) (retirarse|retiro|retirada)|con cuantos anos se retiro|se retiro mas (tarde|joven|pronto|mayor)|(se|ha) retirado mas (mayor|joven|tarde)|ultimo (espanol )?(en )?(retirarse|retirado)|ultimo (espanol )?retirado|ultimo en (dejar|irse de) la nba|se ha retirado este ano|retirado este ano/.test(q)) {
     const ret = botPlayers.filter(j => j.partidos > 0 && !(curYear && botSeasonMain(j, curYear))).map(j => {
       const ys = (j.temporadas_data || []).map(t => t.year).filter(Boolean), last = Math.max(...ys), b = botBirth(j);
       const age = b && b.y ? last - b.y - ((b.mo > 6 || (b.mo === 6 && b.d > 15)) ? 1 : 0) : null;
       return { j, last, age };
     }).filter(r => isFinite(r.last));
-    const nota = `<div class="bot-sub">Tomo como retirada su última temporada en la NBA; no tengo la fecha exacta en que lo anunció.</div>`;
+    const nota = `<div class="bot-sub">Cuento como retirada su última temporada en la NBA. No tengo la fecha en que dejó de jugar: algunos siguieron fuera de la NBA.</div>`;
     if (players.length) return players.map(j => {
       const r = ret.find(x => x.j === j);
       if (!r) return `<b>${j.nombre}</b> sigue en activo esta temporada. ${botPlayerChip(j)}`;
-      return `La última temporada NBA de <b>${j.nombre}</b> fue la <b>${drSeason(r.last)}</b>${r.age != null ? `, con <b>${r.age} años</b>` : ''}. ${botPlayerChip(j)}`;
-    }).join('<hr class="bot-hr">') + nota;
+      const lt = botCurTeam(j, r.last);
+      const tr = (botExtra.transacciones || []).filter(t => drNorm(t.jugador) === drNorm(j.nombre) && /^\d{4}-\d{2}-\d{2}$/.test(t.fecha || '')).sort((a, b) => a.fecha < b.fecha ? 1 : -1)[0];
+      const trTxt = tr && +tr.fecha.slice(0, 4) >= r.last ? ` Su último movimiento en la NBA fue el ${+tr.fecha.slice(8)} de ${BOT_MESES_TXT[+tr.fecha.slice(5, 7)]} de ${tr.fecha.slice(0, 4)}: ${tr.tipo.toLowerCase()}${tr.equipo1 ? ` (${tr.equipo1})` : ''}.` : '';
+      return `La última temporada NBA de <b>${j.nombre}</b> fue la <b>${drSeason(r.last)}</b>${lt ? `, con ${teamInfo(lt).name}` : ''}${r.age != null ? `, a los <b>${r.age} años</b>` : ''}.${trTxt} ${botPlayerChip(j)}`;
+    }).join('<hr class="bot-hr">') + (players.some(j => ret.find(x => x.j === j)) ? nota : '');
     if (/este ano|esta temporada/.test(q)) {
       const r = ret.filter(x => x.last === curYear - 1);
       return r.length ? `Ningún español ha dejado la NBA esta temporada. La pasada (${drSeason(curYear - 1)}) fue la última de ${botJoinY(r.map(x => `<b>${x.j.nombre}</b>`))}. ${nota}` : `Ningún español ha dejado la NBA esta temporada.`;
@@ -6900,6 +6903,20 @@ function botAnswer(raw) {
       const nota = pgMode && stat.kind === 'num' ? ` Solo temporadas con al menos ${dim === 'po' ? 8 : 40} partidos.` : '';
       return `${lead}${cola} ${botPlayerChip(rows[0].j)}${botMore(`<ol class="bot-rank">${top5.map(r => `<li><span>${r.j.nombre} (${drSeason(r.t.year)})</span><b>${fmtV(r.v)}</b></li>`).join('')}</ol>`)}${nota ? `<div class="bot-sub">${nota.trim()}</div>` : ''}`;
     }
+  }
+
+  // N102) MEDIAS DE UN JUGADOR ("media de Abrines", "¿qué promedia Pau?")
+  if (players.length === 1 && !stat && !team && year == null && !/dorsal|camiseta|temporada|este ano|\b(19|20)\d\d\b/.test(q) && /^(la |las |sus )?(media|medias|promedio|promedios|numeros|estadisticas|stats) (de|del)\b|que (promedia|promedio|medias tiene|media tiene|numeros tiene)|cuanto promedia|cuales son (sus|las) (medias|promedios|estadisticas)/.test(q)) {
+    const j = players[0];
+    if (!(j.partidos > 0)) return `<b>${j.nombre}</b> no llegó a debutar en la NBA, así que no tiene medias. ${botPlayerChip(j)}`;
+    const po = dim === 'po' ? (j.playoffs_totales || null) : null;
+    if (dim === 'po' && !(po && po.partidos)) return `<b>${j.nombre}</b> no ha jugado los playoffs de la NBA. ${botPlayerChip(j)}`;
+    const src = po || j, g = po ? po.partidos : j.partidos;
+    const pc = v => v != null ? `${fmtDec1(v * (v <= 1 ? 100 : 1))}%` : '–';
+    let txt = `En su carrera${po ? ' en playoffs' : ''}, <b>${j.nombre}</b> promedia <b>${fmtDec1(src.pts_g)} puntos</b>, ${fmtDec1(src.rbd_g)} rebotes y ${fmtDec1(src.ast_g)} asistencias en ${fmtEnt(g)} partidos${src.fg_pct != null ? `, con un ${pc(src.fg_pct)} en tiros de campo${src.tres_pct != null && (src.tres_total == null || src.tres_total >= 10) ? ` y un ${pc(src.tres_pct)} en triples` : ''}` : ''}.`;
+    const m = !po && curYear && botSeasonMain(j, curYear);
+    if (m && year == null && m.g !== g) txt += ` Esta temporada (${drSeason(curYear)}) lleva ${fmtDec1(m.pts_g)} puntos, ${fmtDec1(m.rbd_g)} rebotes y ${fmtDec1(m.ast_g)} asistencias en ${fmtEnt(m.g)} partidos.`;
+    return `${txt} ${botPlayerChip(j)}`;
   }
 
   // N7) EQUIPO ACTUAL ("¿dónde juega Hugo?", "¿en qué equipo está Aldama?")
@@ -7571,6 +7588,30 @@ function botAnswer(raw) {
     const numMatch = q.match(/(?:numero|dorsal|el|con|llev\w*|us\w*|luc\w*|vist\w*|gast\w*|port\w*)\s+(?:el\s+)?(\d{1,2})\b/);
     if ((dorsalWord || (wearVerb && numMatch)) && botExtra.dorsales.length) {
       const num = numMatch ? parseInt(numMatch[1], 10) : null;
+      // Historia de un dorsal con fechas y "¿quién llevó el 16 antes que Garuba?"
+      if (num != null && (/antes|despues|primero|ultimo|historia|por orden|cuando/.test(q) || (players.length === 1 && /quien(es)? (lo )?(llevo|ha llevado|lucio|han llevado|llevaron)/.test(q)))) {
+        const rows = botExtra.dorsales.filter(d => d.numero === num && d.desde != null);
+        if (rows.length) {
+          const per = {};
+          rows.forEach(d => { const k = Object.keys(per).find(n => botSameName(n, d.jugador)) || d.jugador; (per[k] = per[k] || []).push(d); });
+          let L = Object.entries(per).map(([n, ds]) => ({ n, ds: ds.sort((a, b) => a.desde - b.desde), ini: Math.min(...ds.map(d => d.desde)) })).sort((a, b) => a.ini - b.ini);
+          const fmtR = d => `${teamInfo(d.team).name}, ${drSeason(d.desde)}${d.hasta == null ? ' hasta hoy' : d.hasta !== d.desde ? ` a ${drSeason(d.hasta)}` : ''}`;
+          const line = x => `<b>${x.n}</b> (${x.ds.map(fmtR).join('; ')})`;
+          const ref = players.length === 1 ? L.find(x => botSameName(x.n, players[0].nombre)) : null;
+          if (players.length === 1 && !ref) return `No me consta que <b>${players[0].nombre}</b> llevara el dorsal <b>${num}</b> en la NBA. ${botPlayerChip(players[0])}`;
+          if (ref && /antes|primero/.test(q)) {
+            const b = L.filter(x => x !== ref && x.ini < ref.ini);
+            if (!b.length) return `Nadie: <b>${ref.n}</b> fue el primer español con el dorsal <b>${num}</b> en la NBA.`;
+            return `Antes que ${ref.n}, ${b.length === 1 ? 'llevó' : 'llevaron'} el dorsal <b>${num}</b> ${botJoinY(b.map(line))}. <div class="bot-sub"><a href="dorsales.html">Ver dorsales →</a></div>`;
+          }
+          if (ref && /despues|ultimo/.test(q)) {
+            const a = L.filter(x => x !== ref && x.ini > ref.ini);
+            if (!a.length) return `Nadie: después de <b>${ref.n}</b> ningún español ha vuelto a llevar el dorsal <b>${num}</b> en la NBA.`;
+            return `Después de ${ref.n}, ${a.length === 1 ? 'llevó' : 'llevaron'} el dorsal <b>${num}</b> ${botJoinY(a.map(line))}. <div class="bot-sub"><a href="dorsales.html">Ver dorsales →</a></div>`;
+          }
+          return `El dorsal <b>${num}</b> lo han llevado, por orden, ${botJoinY(L.map(line))}. <div class="bot-sub"><a href="dorsales.html">Ver dorsales →</a></div>`;
+        }
+      }
       if (num != null && !players.length) {
         const who = [];
         botExtra.dorsales.filter(d => d.numero === num).forEach(d => { if (!who.some(w => botSameName(w, d.jugador))) who.push(d.jugador); });
