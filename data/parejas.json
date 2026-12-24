@@ -5,28 +5,28 @@
   "equipo": "Dallas Mavericks",
   "era": "ahora mismo",
   "en_activo": true,
-  "partidos_juntos": 0,
-  "victorias_pct": null,
-  "record": null,
+  "partidos_juntos": 1,
+  "victorias_pct": 100,
+  "record": "1-0",
   "min": {
-   "Aldama": null,
-   "De Larrea": null,
+   "Aldama": 24,
+   "De Larrea": 9,
    "juntos": null
   },
   "pts": {
-   "Aldama": null,
-   "De Larrea": null,
-   "juntos": null
+   "Aldama": 2,
+   "De Larrea": 1,
+   "juntos": 3
   },
   "reb": {
-   "Aldama": null,
-   "De Larrea": null,
-   "juntos": null
+   "Aldama": 5,
+   "De Larrea": 3,
+   "juntos": 8
   },
   "ast": {
-   "Aldama": null,
-   "De Larrea": null,
-   "juntos": null
+   "Aldama": 2,
+   "De Larrea": 1,
+   "juntos": 3
   },
   "oncourt": null,
   "asist_entre": {
@@ -71,7 +71,7 @@
   "oncourt": {
    "min": 241,
    "off": 111.7,
-   "def": 99.0,
+   "def": 99,
    "net": 12.7
   },
   "asist_entre": {
@@ -114,7 +114,7 @@
   },
   "oncourt": {
    "min": 865,
-   "off": 109.0,
+   "off": 109,
    "def": 104.2,
    "net": 4.9
   },
@@ -153,7 +153,7 @@
    "juntos": 16.7
   },
   "ast": {
-   "Pau": 3.0,
+   "Pau": 3,
    "Mirotić": 1.4,
    "juntos": 4.4
   },
@@ -194,7 +194,7 @@
    "juntos": 17.1
   },
   "reb": {
-   "Calderón": 2.0,
+   "Calderón": 2,
    "Garba": 4.6,
    "juntos": 6.6
   },
@@ -237,21 +237,21 @@
   "pts": {
    "Ricky": 8.6,
    "Juancho": 7.4,
-   "juntos": 16.0
+   "juntos": 16
   },
   "reb": {
    "Ricky": 3.2,
-   "Juancho": 4.0,
+   "Juancho": 4,
    "juntos": 7.2
   },
   "ast": {
-   "Ricky": 6.0,
+   "Ricky": 6,
    "Juancho": 0.7,
    "juntos": 6.7
   },
   "oncourt": {
    "min": 259,
-   "off": 123.0,
+   "off": 123,
    "def": 117.6,
    "net": 5.4
   },
@@ -275,7 +275,7 @@
   "victorias_pct": 26,
   "record": "10-29",
   "min": {
-   "Navarro": 23.0,
+   "Navarro": 23,
    "Pau": 36.7,
    "juntos": 623
   },
@@ -291,7 +291,7 @@
   },
   "ast": {
    "Navarro": 2.1,
-   "Pau": 3.0,
+   "Pau": 3,
    "juntos": 5.1
   },
   "oncourt": {
