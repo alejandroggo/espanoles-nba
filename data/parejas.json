@@ -134,28 +134,28 @@
   "equipo": "Chicago + Milwaukee",
   "era": "2014-19",
   "campeones": false,
-  "partidos_juntos": 127,
-  "victorias_pct": 60,
-  "record": "76-51",
+  "partidos_juntos": 138,
+  "victorias_pct": 58,
+  "record": "80-58",
   "min": {
-   "Pau": 32.4,
-   "Mirotić": 23.2,
+   "Pau": 32.7,
+   "Mirotić": 21.9,
    "juntos": 1582
   },
   "pts": {
-   "Pau": 17.1,
-   "Mirotić": 11.5,
-   "juntos": 28.6
+   "Pau": 17.2,
+   "Mirotić": 10.6,
+   "juntos": 27.8
   },
   "reb": {
-   "Pau": 11.1,
-   "Mirotić": 5.6,
-   "juntos": 16.7
+   "Pau": 11.3,
+   "Mirotić": 5.2,
+   "juntos": 16.5
   },
   "ast": {
-   "Pau": 3,
-   "Mirotić": 1.4,
-   "juntos": 4.4
+   "Pau": 3.1,
+   "Mirotić": 1.3,
+   "juntos": 4.3
   },
   "oncourt": {
    "min": 1582,
@@ -171,7 +171,7 @@
   "oncourt_nota": "La conexión más recíproca: dos interiores que sí se buscaban en Chicago",
   "playoffs": "Playoffs 2015: 9 juntos · 5-4",
   "facts": [
-   "La pareja más longeva: 127 partidos juntos, la que más coincidió"
+   "La pareja más longeva: 138 partidos juntos, la que más coincidió"
   ]
  },
  {
