@@ -9019,7 +9019,7 @@ const GR_METRICS = [
   { key: 'fg_pct', short: 'FG%', name: 'Porcentaje de tiros de campo', kind: 'pct', made: 'fgm_g', minAtt: 50, minAttCar: 150 },
   { key: 'tres_pct', short: '3P%', name: 'Porcentaje de triples', kind: 'pct', made: 'tres_g', minAtt: 20, minAttCar: 50 },
   { key: 'ft_pct', short: 'FT%', name: 'Porcentaje de tiros libres', kind: 'pct', made: 'ftm_g', minAtt: 20, minAttCar: 50 },
-  { key: 'g', short: 'PJ', name: 'Partidos jugados', kind: 'count' },
+  { key: 'g', short: 'GP', name: 'Partidos jugados', kind: 'count' },
   { key: 'pts_tot', short: 'PTS', name: 'Puntos totales', kind: 'tot', src: 'pts_g', tot: 'pts_total' },
   { key: 'rbd_tot', short: 'REB', name: 'Rebotes totales', kind: 'tot', src: 'rbd_g', tot: 'rbd_total' },
   { key: 'ast_tot', short: 'AST', name: 'Asistencias totales', kind: 'tot', src: 'ast_g', tot: 'ast_total' },
@@ -9299,7 +9299,7 @@ function grBuildScene(st, players, slots) {
     scene.x = { kind: 'int', metric: { key: st.ex, kind: st.ex === 'temp' ? 'season' : 'int' }, name: xName,
       fmt: st.ex === 'temp' ? grSeasonLbl : (v => String(v)), vals: all.map(p => p.x) };
     scene.y = { kind: 'num', metric: m, name: m.name, fmt: v => grFmt(m, v), vals: all.map(p => p.y), zero: m.kind !== 'pct' };
-    const unit = 'Cada punto = una temporada' + (ming ? ` (mín. ${ming} PJ)` : '');
+    const unit = 'Cada punto = una temporada' + (ming ? ` (mín. ${ming} GP)` : '');
     scene.subtitle = [compTxt, rangeTxt, unit].filter(Boolean).join(' · ');
     if (gaps(scene.series)) notes.push('Las líneas se cortan en las temporadas sin partidos.');
     if (st.ex === 'edad') notes.push('Edad a 1 de febrero de cada temporada (criterio de Basketball Reference).');
@@ -9322,7 +9322,7 @@ function grBuildScene(st, players, slots) {
     bars.sort((a, b) => b.value - a.value);
     scene.bars = bars;
     scene.x = { kind: 'num', metric: m, name: m.name, fmt: v => grFmt(m, v), vals: bars.map(b => b.value), zero: m.kind !== 'pct' };
-    const unit = 'Cada barra = ' + (st.desde || st.hasta ? 'lo jugado en el periodo' : 'la carrera') + (ming ? ` (mín. ${ming} PJ)` : '');
+    const unit = 'Cada barra = ' + (st.desde || st.hasta ? 'lo jugado en el periodo' : 'la carrera') + (ming ? ` (mín. ${ming} GP)` : '');
     scene.subtitle = [compTxt, rangeTxt, unit].filter(Boolean).join(' · ');
     if (st.comp === 'reg' && !st.desde && !st.hasta) notes.push('Carrera: los promedios salen de los totales ÷ partidos.');
     else if (st.desde || st.hasta) notes.push('Periodo: promedios ponderados por partidos; los % se calculan con intentos estimados.');
@@ -9372,7 +9372,7 @@ function grBuildScene(st, players, slots) {
     const unit = st.u === 'carrera'
       ? (st.desde || st.hasta ? 'Cada punto = lo jugado por un jugador en el periodo' : 'Cada punto = la carrera de un jugador')
       : 'Cada punto = una temporada de un jugador';
-    scene.subtitle = [compTxt, rangeTxt, unit + (ming ? ` (mín. ${ming} PJ)` : '')].filter(Boolean).join(' · ');
+    scene.subtitle = [compTxt, rangeTxt, unit + (ming ? ` (mín. ${ming} GP)` : '')].filter(Boolean).join(' · ');
     if (st.u === 'carrera' && !st.desde && !st.hasta) notes.push('Carrera: promedios = totales ÷ partidos de la carrera.');
     if (st.u === 'carrera' && (st.desde || st.hasta)) notes.push('Periodo: promedios ponderados por partidos; los % se calculan con intentos estimados.');
     if (mx.kind === 'age') notes.push('Edad a 1 de febrero de cada temporada (criterio de Basketball Reference).');
@@ -9573,7 +9573,7 @@ function grRoundRect(x, px, py, w, h, r) {
 // Filas de la tabla de datos (accesible y verificable sin pasar el ratón)
 function grTableData(scene) {
   if (scene.tipo === 'barras') {
-    const head = ['Jugador', 'Periodo', 'PJ', scene.x.metric.name];
+    const head = ['Jugador', 'Periodo', 'GP', scene.x.metric.name];
     const rows = (scene.bars || []).map(b => [b.name,
       b.from === b.to ? grSeasonLbl(b.from) : `${grSeasonLbl(b.from)} a ${grSeasonLbl(b.to)}`,
       fmtEnt(b.g), scene.x.fmt(b.value)]);
@@ -9589,7 +9589,7 @@ function grTableData(scene) {
     return { head, rows };
   }
   const season = scene.points.some(p => p.year);
-  const head = ['Jugador', season ? 'Temporada' : 'Periodo', 'PJ', scene.x.metric.name || scene.x.name, scene.y.metric.name];
+  const head = ['Jugador', season ? 'Temporada' : 'Periodo', 'GP', scene.x.metric.name || scene.x.name, scene.y.metric.name];
   const rows = scene.points.slice().sort((a, b) => (b.sel - a.sel) || a.name.localeCompare(b.name, 'es') || (a.year || 0) - (b.year || 0))
     .map(p => [p.name, season ? `${grSeasonLbl(p.year)}${p.teams ? ' · ' + p.teams : ''}` : (p.from === p.to ? grSeasonLbl(p.from) : `${grSeasonLbl(p.from)} a ${grSeasonLbl(p.to)}`),
       fmtEnt(p.g), scene.x.fmt(p.x), scene.y.fmt(p.y)]);
@@ -9706,7 +9706,7 @@ function grLegendStat(scene, l) {
   if (scene.tipo === 'barras') {
     const b = (scene.bars || []).find(x => x.id === l.id);
     if (!b) return 'Sin datos en este filtro';
-    return `${val(scene.x, b.value)} · ${fmtEnt(b.g)} PJ`;
+    return `${val(scene.x, b.value)} · ${fmtEnt(b.g)} GP`;
   }
   if (scene.tipo === 'lineas') {
     const se = scene.series.find(s => s.id === l.id);
@@ -9718,7 +9718,7 @@ function grLegendStat(scene, l) {
   if (!pts.length) return 'Sin datos en este filtro';
   if (pts[0].year) return `${pts.length} temporada${pts.length === 1 ? '' : 's'}`;
   const p = pts[0];
-  return `${val(scene.y, p.y)} · ${val(scene.x, p.x)} · ${fmtEnt(p.g)} PJ`;
+  return `${val(scene.y, p.y)} · ${val(scene.x, p.x)} · ${fmtEnt(p.g)} GP`;
 }
 function grWrap(x, text, maxW, maxLines) {
   const lines = [];
@@ -10201,7 +10201,7 @@ function grShowAt(i) {
     hlHtml = `<rect x="${(bar.x - 1.5).toFixed(1)}" y="${(bar.y - 1.5).toFixed(1)}" width="${(Math.max(0, bar.w) + 3).toFixed(1)}" height="${(bar.h + 3).toFixed(1)}" rx="3" fill="none" stroke="var(--text)" stroke-width="2" pointer-events="none"/>`;
     const b = bar.b;
     tip.appendChild(el('div', 'gr-tip-h', bar.name));
-    tip.appendChild(el('div', 'gr-tip-s', `${b.from === b.to ? grSeasonLbl(b.from) : grSeasonLbl(b.from) + ' a ' + grSeasonLbl(b.to)} · ${b.n} temp. · ${fmtEnt(b.g)} PJ`));
+    tip.appendChild(el('div', 'gr-tip-s', `${b.from === b.to ? grSeasonLbl(b.from) : grSeasonLbl(b.from) + ' a ' + grSeasonLbl(b.to)} · ${b.n} temp. · ${fmtEnt(b.g)} GP`));
     const row = el('div', 'gr-tip-r');
     row.appendChild(el('strong', null, sc.x.fmt(bar.value)));
     row.appendChild(el('span', 'gr-tip-n', sc.x.name.replace(/ \(.*\)$/, '')));
@@ -10223,7 +10223,7 @@ function grShowAt(i) {
           : `<path class="gr-mk-hl gr-s${se.se.slot + 1}" d="${grShapePath(se.se.shape, q.px, q.py, 6)}"/>`;
         row.appendChild(el('strong', null, sc.y.fmt(q.p.y)));
         row.appendChild(el('span', 'gr-tip-n', se.se.name));
-        row.appendChild(el('span', 'gr-tip-m', `${key !== 'temp' ? grSeasonLbl(q.p.year) + ' · ' : ''}${q.p.teams ? q.p.teams + ' · ' : ''}${q.p.g} PJ`));
+        row.appendChild(el('span', 'gr-tip-m', `${key !== 'temp' ? grSeasonLbl(q.p.year) + ' · ' : ''}${q.p.teams ? q.p.teams + ' · ' : ''}${q.p.g} GP`));
       } else {
         row.appendChild(el('strong', 'gr-tip-na', '—'));
         row.appendChild(el('span', 'gr-tip-n', se.se.name));
@@ -10238,8 +10238,8 @@ function grShowAt(i) {
     ax = q.px; ay = q.py;
     hlHtml = q.face ? `<circle class="gr-face-hl" cx="${q.px}" cy="${q.py}" r="${q.r + 3}"/>` : `<path class="gr-mk-hl ${q.p.sel ? 'gr-s' + (q.p.slot + 1) : 'gr-ctx-hl'}" d="${grShapePath(q.p.shape, q.px, q.py, q.p.sel ? 7 : 6)}"/>`;
     tip.appendChild(el('div', 'gr-tip-h', q.p.name));
-    tip.appendChild(el('div', 'gr-tip-s', q.p.year ? `${grSeasonLbl(q.p.year)}${q.p.teams ? ' · ' + q.p.teams : ''} · ${q.p.g} PJ`
-      : `${q.p.from === q.p.to ? grSeasonLbl(q.p.from) : grSeasonLbl(q.p.from) + ' a ' + grSeasonLbl(q.p.to)} · ${q.p.n} temp. · ${fmtEnt(q.p.g)} PJ`));
+    tip.appendChild(el('div', 'gr-tip-s', q.p.year ? `${grSeasonLbl(q.p.year)}${q.p.teams ? ' · ' + q.p.teams : ''} · ${q.p.g} GP`
+      : `${q.p.from === q.p.to ? grSeasonLbl(q.p.from) : grSeasonLbl(q.p.from) + ' a ' + grSeasonLbl(q.p.to)} · ${q.p.n} temp. · ${fmtEnt(q.p.g)} GP`));
     [[sc.y, q.p.y], [sc.x, q.p.x]].forEach(([a, v]) => {
       const row = el('div', 'gr-tip-r');
       row.appendChild(el('strong', null, a.fmt(v)));

@@ -171,7 +171,7 @@ test('dispersión por temporadas: edad × PTS con mínimo de PJ por defecto (20)
   const sc = grBuildScene(st, players);
   assert.equal(sc.points.length, grSeasonRows(P('pau-gasol'), 'reg').filter(r => r.g >= 20).length + grSeasonRows(P('marc-gasol'), 'reg').filter(r => r.g >= 20).length);
   sc.points.forEach(p => { assert.ok(p.g >= 20); assert.equal(p.x, grAge(P(p.id), p.year)); });
-  assert.match(sc.subtitle, /Cada punto = una temporada de un jugador \(mín\. 20 PJ\)/);
+  assert.match(sc.subtitle, /Cada punto = una temporada de un jugador \(mín\. 20 GP\)/);
 });
 test('color/forma fijos por jugador (slots) aunque cambie el orden', () => {
   const sc = grBuildScene(grNormalize({ ids: ['marc-gasol', 'pau-gasol'] }, players), players, { 'pau-gasol': 0, 'marc-gasol': 1 });
@@ -192,7 +192,7 @@ test('barras: una barra por jugador, ordenadas desc, con escala y tabla', () => 
   assert.equal(L.bars.length, 2);
   assert.ok(L.bars.every(b => b.w >= 0 && b.h > 0));
   const d = grTableData(sc);
-  assert.equal(JSON.stringify(d.head), JSON.stringify(['Jugador', 'Periodo', 'PJ', 'Puntos totales']));
+  assert.equal(JSON.stringify(d.head), JSON.stringify(['Jugador', 'Periodo', 'GP', 'Puntos totales']));
   assert.equal(d.rows.length, 2);
   // ida y vuelta por URL
   const back = grParseState(grStateToParams(st), players);
