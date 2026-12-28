@@ -18,8 +18,12 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const fmt = n => String(n).replace(/\B(?=(\d{3})+$)/g, '.');
 // data.json trae algún nombre sin tilde: aquí se corrige solo para la tarjeta.
 const TILDES = { 'alex-abrines': 'Álex Abrines', 'raul-lopez': 'Raül López' };
-// A estos se les llama por el nombre de pila: «ADAY ADELANTA A HUGO» (Alejandro, 28-dic-2026).
-const CORTO = { 'hugo-gonzalez': 'Hugo', 'aday-mara': 'Aday', 'baba-miller': 'Baba' };
+// Cómo se llama a cada uno en los titulares («ADAY ADELANTA A HUGO»; Alejandro, 28-dic-2026). El resto, por el apellido.
+const CORTO = {
+  'hugo-gonzalez': 'Hugo', 'aday-mara': 'Aday', 'baba-miller': 'Baba', 'pau-gasol': 'Pau', 'marc-gasol': 'Marc',
+  'willy-hernangomez': 'Willy', 'juancho-hernangomez': 'Juancho', 'ricky-rubio': 'Ricky', 'rudy-fernandez': 'Rudy',
+  'raul-lopez': 'Raül', 'sergio-rodriguez': 'Sergio R.', 'fernando-martin': 'Fernando Martín', 'sergio-de-larrea': 'De Larrea',
+};
 const nombre = id => esc(TILDES[id] || jug(id).nombre), corto = id => CORTO[id] || nombre(id).split(' ').slice(1).join(' ') || nombre(id);
 const b64 = f => `data:image/jpeg;base64,${fs.readFileSync(f).toString('base64')}`;
 const cara = id => b64(path.join(RAIZ, 'img/players', id + '.jpg'));
