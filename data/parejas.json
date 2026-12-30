@@ -5,28 +5,28 @@
   "equipo": "Dallas Mavericks",
   "era": "ahora mismo",
   "en_activo": true,
-  "partidos_juntos": 2,
+  "partidos_juntos": 3,
   "victorias_pct": 100,
-  "record": "2-0",
+  "record": "3-0",
   "min": {
-   "Aldama": 25,
+   "Aldama": 27.3,
    "De Larrea": 9,
    "juntos": null
   },
   "pts": {
-   "Aldama": 10,
-   "De Larrea": 1.5,
-   "juntos": 11.5
+   "Aldama": 14.7,
+   "De Larrea": 2.3,
+   "juntos": 17
   },
   "reb": {
-   "Aldama": 4,
-   "De Larrea": 2.5,
-   "juntos": 6.5
+   "Aldama": 4.3,
+   "De Larrea": 2,
+   "juntos": 6.3
   },
   "ast": {
    "Aldama": 2,
-   "De Larrea": 1.5,
-   "juntos": 3.5
+   "De Larrea": 1.7,
+   "juntos": 3.7
   },
   "oncourt": null,
   "asist_entre": {
